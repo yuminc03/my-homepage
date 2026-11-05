@@ -39,7 +39,7 @@
 
 ## 2. 새 채팅에서 이어서 시작하기
 ### 2-1. 지금 바로 할 일
-0. **콘텐츠 이전 계획(2026-11-04)은 루트 `PLAN.md`를 따른다.** 글·사진 원본을 비공개 콘텐츠 저장소(`src/content` 자리 서브모듈)로 옮기는 계획이다. 브랜치 **`feature/content-migration-plan`**(로컬에만, push·`develop` 병합 안 함)에 커밋했다. **실행 전에 `PLAN.md` 8장의 결정 3가지**(콘텐츠 저장소 이름 · 공개 히스토리 정리 여부 · 서브모듈 포인터를 올리는 시점)를 사용자에게 받는다
+0. **콘텐츠 이전 계획(2026-11-04)은 루트 `PLAN.md`를 따른다.** 글·사진 원본을 비공개 콘텐츠 저장소(`src/content` 자리 서브모듈)로 옮기는 계획이다. 브랜치 **`feature/content-migration-plan`**(로컬에만, push·`develop` 병합 안 함)에 커밋했다. **2026-11-05에 `PLAN.md` 8장의 결정 3가지를 모두 받았다** — 저장소 이름 `my-homepage-content` · 공개 히스토리 정리 **함**(빈 커밋은 잔디를 지키려고 남기고 메시지에 "콘텐츠를 비공개 저장소로 옮겨 비운 커밋"이라고 적는다, 7장 6단계) · 포인터는 최소 커밋 단위로 Git Flow를 지켜서(9장). **다음은 7장 0단계(기준 측정)부터 실행**이고, 실행 브랜치는 `feature/private-content`다. 강제 push 직전에는 복사본 검증 결과를 보여 주고 한 번 더 확인받는다
 1. `git status`로 브랜치와 작업 트리를 확인한다
    - 기대 상태(2026-09-28 세션 끝, 2026-11-04에 `feature/content-migration-plan`이 추가됨): **`develop` 브랜치**, 마지막 커밋은 배포 결과를 적은 문서(`docs:`) 커밋. 기능 브랜치는 없다. 작업 트리 깨끗. 재료 폴더 `seminar_*/`는 `.gitignore`에 넣지 않았으므로 새 재료가 오면 **경로를 지정해 스테이징**한다
    - 로컬 `develop`에 `feature/seminar-idea-playground`(`c2ac9e0`)·`feature/seminar-apple-pr-event`(`2d40dcc`) 병합이 들어 있다. **`origin/develop`에 push했다**(2026-09-24). `origin/master` = `680fdaa`(2026-09-28 배포)
@@ -1080,7 +1080,9 @@
 - 로컬 브랜치: `master`, **`develop`(현재)**. 기능 브랜치는 없다. 원격(`origin`, `https://github.com/yuminc03/my-homepage.git`, **2026-09-21부터 공개 저장소**): `master` `680fdaa`(2026-09-28 배포, 로컬과 같음), `develop`(2026-09-24 push, 로컬과 같음). **`master`에 push하면 GitHub Actions가 배포한다**(5-20)
 - `feature/content-migration-plan`(2026-11-04, `develop` `f1f959b`에서 분기, **로컬에만 있음 — push·`develop` 병합 안 함**, 사용자 지시). 문서만 바꿔 빌드 영향 없음
   - `ea4d118` docs: 블로그 콘텐츠를 비공개 저장소로 옮기는 계획(PLAN.md) 작성
-  - docs: PROGRESS에 콘텐츠 이전 계획 위치와 대기 중인 결정 기록(이 커밋)
+  - `866e276` docs: PROGRESS에 콘텐츠 이전 계획 위치와 대기 중인 결정 기록
+  - docs: 콘텐츠 이전 계획의 결정 3가지와 빈 커밋 메시지 규칙 확정(PLAN.md)
+  - docs: PROGRESS에 콘텐츠 이전 결정 확정과 다음 실행 단계 기록(이 커밋)
 - `feature/seminar-apple-pr-event`(2026-09-24, `develop` `c2ac9e0`에서 분기, **`develop` 병합 `2d40dcc`로 완료, 브랜치 삭제, `develop` push**). 커밋 직전에 `npm run build`
   - `b9b0039` content: Apple Korea PR 프라이빗 이벤트 세미나 기록 추가
   - `9edacc6` docs: 세미나 기록 4개 완성과 다음 병합·배포 순서 정리
