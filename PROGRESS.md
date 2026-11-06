@@ -1,7 +1,8 @@
 # 진행 상황
-- 최종 업데이트: 2026-11-05 (블로그 콘텐츠를 비공개 저장소로 옮기는 계획 `PLAN.md`를 쓰고 결정 3가지를 확정, **실행 전**)
+- 최종 업데이트: 2026-11-06 (콘텐츠 이전 `PLAN.md` 7장 **0단계 기준 측정 · 1단계 비공개 콘텐츠 저장소 만들기 완료**, 다음은 2단계)
 - 이 문서 하나만 읽으면 새 채팅에서 바로 이어서 작업할 수 있도록 정리한 단일 기준 문서다
-- **새 채팅은 여기부터**: 지금 브랜치는 **`feature/content-migration-plan`**이다(`develop` `f1f959b`에서 분기, **로컬에만 있음 — push·`develop` 병합 안 함**, 사용자 지시). 작업 트리에는 추적하지 않는 `template/`만 있다(건드리지 않는다). **지금 하는 일: 블로그 콘텐츠 이전** — 기준 문서는 루트 **`PLAN.md`**이고, 결정 3가지(8장)는 모두 받았다. **다음 할 일: `PLAN.md` 7장 0단계(기준 측정)부터 실행**, 실행 브랜치는 `feature/private-content`. 새 콘텐츠·실기기 확인·개발 과정 설명 세션은 그 뒤로 미뤘다. 사이트 배포 상태는 그대로다(`master` `680fdaa`, 2026-09-28)
+- **새 채팅은 여기부터**: 지금 브랜치는 **`feature/private-content`**이다(`feature/content-migration-plan`에서 분기, 2026-11-06 — **2026-11-06 `origin`에 push함**, `develop` 병합은 안 함. `feature/content-migration-plan`은 로컬에만 있고 그 커밋은 이 브랜치에 모두 들어 있다). 작업 트리에는 추적하지 않는 `template/`만 있다(건드리지 않는다). **지금 하는 일: 블로그 콘텐츠 이전** — 기준 문서는 루트 **`PLAN.md`**. **0단계(기준 측정)와 1단계(비공개 저장소 `my-homepage-content` 생성·push)는 끝났다**(결과는 5-27). **다음 할 일: `PLAN.md` 7장 2단계(서브모듈로 전환)**. 공개 저장소의 `src/content`는 아직 그대로이고, 사이트 배포 상태도 그대로다(`master` `680fdaa`, 2026-09-28). 새 콘텐츠·실기기 확인·개발 과정 설명 세션은 이전이 끝난 뒤로 미뤘다
+- **마지막 세션(2026-11-06)**: **콘텐츠 이전 0·1단계를 실행했다.** 시작 전 점검에서 계획의 문제 3가지를 찾아 `PLAN.md`에 반영했다 — ① 6단계의 `--invert-paths --path src/content`는 **서브모듈 포인터(gitlink)까지 지워** 정리된 `master`가 빈 사이트로 배포된다 → `commit-callback`에서 모드 `160000`만 남기도록 바꾸고 검증 항목에 "포인터가 살아 있다"를 추가 ② 이 Mac의 SSH 키가 GitHub에 없어(`Permission denied`) **서브모듈 주소는 HTTPS** ③ `--subdirectory-filter`는 `link-previews.json` 기록을 놓쳐 **`--path` 두 개 + `--path-rename`** 으로 한 번에 뽑기. 포인터 규칙(9장) 해석은 맞다고 확인받았다. 기준 측정 결과 **빌드는 5초 안팎이고 CI 시간 대부분은 설치·배포 대기**였다(5-27). 콘텐츠 저장소는 커밋 17개, `master` = `develop` = `b35b4d3`이고 내용이 사이트 `master`와 같은 것을 확인했다. `git-filter-repo`를 Homebrew로 설치했다. 작업 전 ` 2` 사본(`dist/` 4개·`node_modules` 112개)이 있어 `dist/`를 지우고 `npm ci`로 다시 설치했다
 - **마지막 세션(2026-11-04~05)**: **블로그 콘텐츠 이전 계획을 세웠다(코드 변경 없음).** 사용자는 처음에 "Markdown이라 글이 늘면 느려진다"고 걱정했는데, 물어보니 실제 걱정은 ① 빌드·배포 시간 ② 사진 때문에 커지는 저장소 용량 ③ **글·사진은 Pages 주소로만 보이고 사이트 밖(github.com·git 히스토리)에서는 원본을 허락 없이 볼 수 없게 하기**였다. SSG라 방문자 속도는 문제가 아니고 ③의 원인은 저장소 공개(5-20)라고 정리했다. 후보 6개(서브모듈 분리·GitHub Pro·빌드 결과만 공개·Notion loader·외부 이미지 저장소·DB)를 비교해 **공개 코드 저장소 + `src/content` 자리의 비공개 서브모듈 `my-homepage-content`** 로 정했다(읽기 전용 deploy key, CI는 `node_modules/.astro/assets`만 캐시, 포인터가 콘텐츠 `master`에 없으면 배포를 멈추는 검사). 조사 중 **공개 히스토리 `64f02a0`에 발표자 미공개 분석 수치와 워터마크 전 사진이 남아 있음**을 찾아 히스토리 정리를 하기로 했다. 사용자가 **잔디(기여 그래프)가 사라질까** 걱정해서 — 잔디는 해시가 아니라 작성자 이메일·작성 날짜로 세므로 — `--prune-empty never`로 빈 커밋(`master` 10개)을 남기고, **그 메시지를 `chore: 콘텐츠를 비공개 저장소로 옮겨 비운 커밋 (원래: …)` + 설명 + 원래 메시지로 바꾸기로** 했다(사용자 요청). 포인터는 "최소 커밋 단위, Git Flow 준수"(콘텐츠 저장소도 `feature → develop → master`, 콘텐츠 커밋마다 포인터 커밋 하나 — `PLAN.md` 9장, 사용자에게 이 해석이 맞는지 물어 둠). 커밋 `ea4d118`·`866e276`·`cf0e52c`·`a530337` + 이 문서 갱신. **`git-filter-repo`는 아직 설치되어 있지 않다.** 강제 push 직전에는 복사본 검증 결과(날짜별 커밋 수·바뀐 메시지 수·콘텐츠 경로 없음)를 보여 주고 다시 확인받는다
 - **마지막 세션(2026-09-28)**: **배포만 했다.** `develop`(15커밋: 세미나 3개 · 사진 워터마크 · 사진 칸 비율 · 문서)을 사용자 확인 뒤 `master`에 `--no-ff` 병합 `680fdaa` → push → GitHub Actions run 36424222449 성공. 실제 주소에서 홈·세미나 목록·상세 4개·검색 색인 200, 목록의 세션 수(4·1·3·2개), 새 글 3개의 OG 이미지 200, 본문 이미지 46개 모두 200, `PhotoPair`의 `aspect`(1/2·2/3·3/4)가 HTML에 들어간 것을 확인했다. 배포 전 `dist/`와 `node_modules`에 iCloud ` 2` 사본(`node_modules` 145개)이 있어 지우고 `npm ci`로 다시 설치했다. Actions 로그에 `ubuntu-latest`가 **2026-10-19부터 Ubuntu 26으로 바뀐다**는 안내가 떴다 — 지금은 조치하지 않고, 그 뒤 첫 배포가 실패하면 확인한다
 - **마지막 세션(2026-09-24, 이어서)**: **WWDC26 글을 사용자와 확인·커밋하고, Apple Korea PR 프라이빗 이벤트 글을 써서 커밋했다.** 중간에 `feature/seminar-idea-playground`를 `develop`에 병합(`c2ac9e0`)·삭제하고 `feature/seminar-apple-pr-event`를 새로 땄다(두 브랜치가 모두 `PROGRESS.md`를 고쳐 충돌하지 않게 먼저 병합했다). 아래는 WWDC26 확인 내용. 고친 것: 개발자 스토리에서 **발표 제목을 빼고 시연을 "영상 편집 앱에서"로 흐렸다**(회사를 짐작할 수 없게, 따옴표 안의 실제 명령어도 뺐다) · `AutoLayout` → **`Auto Layout`** · `entity` → **`Entity`**로 통일 · `appTransaction` → **`AppTransaction` 안의 `appTransactionID`** · Xcode 문단에 주어를 넣고 계획 모드를 "**Xcode가 먼저 수정하고 개발자가 검토하는 방식**"으로(사용자 설명) · 굿즈는 노트가 아니라 **책 모양 핀 배지 종이 케이스**라 대체 텍스트·캡션을 고치고 파일을 `photo-case.jpg`로 바꿨다 · 마지막 문단은 "이날 발표는 녹화본이 없지만 WWDC26 세션 영상을 참고하면 된다"로. **그대로 둔 것**: MLX 문장(사용자 필기), 제목의 `(오프라인)`(공식 행사명). 커밋은 **`110ccc4` WWDC26 글 → `1b2993f` letswift 워터마크·`aspect`** 두 개(같은 브랜치 `feature/seminar-idea-playground`). **`develop` 병합·배포는 아직**이다
@@ -40,7 +41,7 @@
 
 ## 2. 새 채팅에서 이어서 시작하기
 ### 2-1. 지금 바로 할 일
-0. **콘텐츠 이전 계획(2026-11-04)은 루트 `PLAN.md`를 따른다.** 글·사진 원본을 비공개 콘텐츠 저장소(`src/content` 자리 서브모듈)로 옮기는 계획이다. 브랜치 **`feature/content-migration-plan`**(로컬에만, push·`develop` 병합 안 함)에 커밋했다. **2026-11-05에 `PLAN.md` 8장의 결정 3가지를 모두 받았다** — 저장소 이름 `my-homepage-content` · 공개 히스토리 정리 **함**(빈 커밋은 잔디를 지키려고 남기고 메시지에 "콘텐츠를 비공개 저장소로 옮겨 비운 커밋"이라고 적는다, 7장 6단계) · 포인터는 최소 커밋 단위로 Git Flow를 지켜서(9장). **다음은 7장 0단계(기준 측정)부터 실행**이고, 실행 브랜치는 `feature/private-content`다. 강제 push 직전에는 복사본 검증 결과를 보여 주고 한 번 더 확인받는다
+0. **콘텐츠 이전 계획(2026-11-04)은 루트 `PLAN.md`를 따른다.** 글·사진 원본을 비공개 콘텐츠 저장소(`src/content` 자리 서브모듈)로 옮기는 계획이다. 브랜치 **`feature/content-migration-plan`**에 커밋했고, 실행 브랜치 `feature/private-content`가 그 위에 이어진다(2026-11-06 `origin`에 push, `develop` 병합 안 함). **2026-11-05에 `PLAN.md` 8장의 결정 3가지를 모두 받았다** — 저장소 이름 `my-homepage-content` · 공개 히스토리 정리 **함**(빈 커밋은 잔디를 지키려고 남기고 메시지에 "콘텐츠를 비공개 저장소로 옮겨 비운 커밋"이라고 적는다, 7장 6단계) · 포인터는 최소 커밋 단위로 Git Flow를 지켜서(9장, 해석 확인 2026-11-06). **2026-11-06에 0단계(기준 측정)·1단계(콘텐츠 저장소 생성)를 끝냈다**(5-27). **다음은 7장 2단계(서브모듈로 전환)** 이고, 실행 브랜치는 `feature/private-content`다. 전환 뒤 HTML 9개·`search-index.json` sha256이 5-27의 기준과 같은지 비교한다. 강제 push 직전에는 복사본 검증 결과를 보여 주고 한 번 더 확인받는다
 1. `git status`로 브랜치와 작업 트리를 확인한다
    - 기대 상태(2026-09-28 세션 끝, 2026-11-04에 `feature/content-migration-plan`이 추가됨): **`develop` 브랜치**, 마지막 커밋은 배포 결과를 적은 문서(`docs:`) 커밋. 기능 브랜치는 없다. 작업 트리 깨끗. 재료 폴더 `seminar_*/`는 `.gitignore`에 넣지 않았으므로 새 재료가 오면 **경로를 지정해 스테이징**한다
    - 로컬 `develop`에 `feature/seminar-idea-playground`(`c2ac9e0`)·`feature/seminar-apple-pr-event`(`2d40dcc`) 병합이 들어 있다. **`origin/develop`에 push했다**(2026-09-24). `origin/master` = `680fdaa`(2026-09-28 배포)
@@ -885,6 +886,21 @@
 - **`PhotoPair`는 두 칸이 한 비율을 공유한다.** 두 사진의 원본 비율이 조금이라도 다르면 한쪽이 잘린다 — 프로토타입 2장(0.484 / 0.506)은 **검은 여백을 넣어 둘 다 정확히 800×1600으로 맞췄다**(원본 배경도 검은색이라 이어 붙는다). 비율이 다른 두 장을 나란히 둘 때는 이 방법을 쓴다
 - **표지(`SeminarCover`)는 고치지 않았다.** 높이를 240/360/440px로 고정하는 것이 시안이고 목록 카드·공유 카드와 형태를 맞춰야 한다. 표지는 잘리는 것을 전제로 워터마크 위치를 잡았다(2-9)
 
+### 5-27. 블로그 콘텐츠를 비공개 저장소로 (2026-11-05 결정, 2026-11-06 실행 시작)
+계획·후보 비교·단계는 루트 `PLAN.md`가 기준이다. 여기에는 실행하면서 잰 값과 정한 것만 남긴다.
+- **기준 측정(0단계, 2026-11-06, `feature/private-content` = `develop` `f1f959b`와 같은 콘텐츠)**
+  - 로컬 빌드(Node 24.18, `node_modules/.astro`·`dist` 지우고): **3.13초**(이미지 99개 새로 생성) · 캐시가 있을 때 **1.00초**(99개 모두 `reused cache`)
+  - CI(`680fdaa`, run 36424222449): 전체 **84초** = build 작업 31초(`npm ci` 7초 · `npm run build` 5초) + deploy 작업 45초. `dc3db99`(run 35821441390)는 전체 40초, `npm run build` 4초
+  - 크기: `src/content` **3.7MB** · `dist/` **8.2MB**(파일 257개, HTML 9개) · `search-index.json` **35,634바이트**(sha256 `7d9e1ed0…defdb1b`) · 공개 저장소 `.git` **8.4MB**(pack 7.76MiB)
+  - **읽은 것**: 지금은 빌드가 5초라 CI 시간 대부분이 설치·배포 대기다. 3단계의 `.astro/assets` 캐시는 지금 당장은 몇 초밖에 줄이지 못하고, **사진이 쌓였을 때** 효과가 나는 장치다. 콘텐츠 checkout이 하나 늘어 몇 초 늘 수 있다
+  - 2단계 비교 기준: 전환 뒤에도 HTML 9개 · `search-index.json` sha256이 위와 같아야 한다
+- **콘텐츠 저장소(1단계, 2026-11-06 완료)**: **https://github.com/yuminc03/my-homepage-content** (비공개, 기본 브랜치 `master`, 비로그인 접근 404 확인)
+  - 스크래치 폴더에 공개 저장소를 새로 clone해 `git filter-repo --path src/content/ --path src/data/link-previews.json --path-rename src/content/: --path-rename src/data/link-previews.json:link-previews.json`으로 뽑았다(`git-filter-repo` a40bce548d2c, Homebrew로 설치). 콘텐츠를 건드린 커밋 **17개**, 작성자·날짜는 원래 그대로(`yuminc03@gmail.com`)
+  - 뽑은 뒤 `master`와 `develop`이 같은 커밋 **`b35b4d3`**(merge: feature/seminar-apple-pr-event → develop)이 됐다. 사이트의 `develop` → `master` 병합 커밋은 콘텐츠 쪽에서 바뀐 것이 없어 정리됐기 때문이다. 두 브랜치를 모두 push했다
+  - 확인: `master`의 파일 트리가 사이트 `master`의 `src/content`와 블롭 단위로 같고, 루트 `link-previews.json`이 사이트의 `src/data/link-previews.json`과 같은 블롭이다(`link-previews.json`을 바꾼 커밋 2개도 함께 옮겨졌다)
+  - 이 저장소의 히스토리에는 지운 예시 글·워터마크 전 사진·발표자 미공개 수치(옛 `64f02a0`, 여기서는 `77dd9b4`)도 들어 있다. **비공개라 그대로 둔다** — 공개 저장소에서 지우는 것은 6단계다
+  - 참고: GitHub 프로필의 "비공개 기여 보이기"가 켜져 있으면 이 저장소의 커밋 17개도 같은 날짜에 잔디로 더해진다(이름 없이 개수만). 사이트 저장소의 커밋 수는 그대로다
+
 ## 6. 저작권 주의선
 - macOS·Xcode의 실제 UI를 복제하지 않는다. Apple 로고, SF Symbols, 신호등 색(빨강·노랑·초록) 창 컨트롤, 실제 메뉴 구조를 쓰지 않는다
 - 자체 팔레트와 직접 그린 SVG 아이콘을 쓴다. 창 컨트롤 점은 라일락 2개 + 민트 1개(장식이며 기능 없음). 닫기는 별도 ✕ 버튼으로 둔다
@@ -1082,8 +1098,13 @@
 - `feature/content-migration-plan`(2026-11-04, `develop` `f1f959b`에서 분기, **로컬에만 있음 — push·`develop` 병합 안 함**, 사용자 지시). 문서만 바꿔 빌드 영향 없음
   - `ea4d118` docs: 블로그 콘텐츠를 비공개 저장소로 옮기는 계획(PLAN.md) 작성
   - `866e276` docs: PROGRESS에 콘텐츠 이전 계획 위치와 대기 중인 결정 기록
-  - docs: 콘텐츠 이전 계획의 결정 3가지와 빈 커밋 메시지 규칙 확정(PLAN.md)
-  - docs: PROGRESS에 콘텐츠 이전 결정 확정과 다음 실행 단계 기록(이 커밋)
+  - `cf0e52c` docs: 콘텐츠 이전 계획의 결정 3가지와 빈 커밋 메시지 규칙 확정(PLAN.md)
+  - `a530337` docs: PROGRESS에 콘텐츠 이전 결정 확정과 다음 실행 단계 기록
+  - `acfb8cc` docs: 새 채팅 시작점을 콘텐츠 이전 계획(PLAN.md) 실행으로 갱신
+- `feature/private-content`(2026-11-06, `feature/content-migration-plan` `acfb8cc`에서 분기, **2026-11-06 `origin`에 push**, `develop` 병합 안 함). `PLAN.md` 7장 실행 브랜치
+  - `3ac1b80` docs: 콘텐츠 이전 계획에 실행 전 점검 결과와 0·1단계 완료 반영(PLAN.md)
+  - docs: 콘텐츠 이전 0·1단계 결과(기준 측정·비공개 저장소) 기록(이 커밋)
+- 콘텐츠 저장소 `yuminc03/my-homepage-content`(비공개, 2026-11-06 생성): `master` = `develop` = `b35b4d3`(커밋 17개, 공개 저장소에서 뽑은 기록)
 - `feature/seminar-apple-pr-event`(2026-09-24, `develop` `c2ac9e0`에서 분기, **`develop` 병합 `2d40dcc`로 완료, 브랜치 삭제, `develop` push**). 커밋 직전에 `npm run build`
   - `b9b0039` content: Apple Korea PR 프라이빗 이벤트 세미나 기록 추가
   - `9edacc6` docs: 세미나 기록 4개 완성과 다음 병합·배포 순서 정리
