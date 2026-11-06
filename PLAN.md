@@ -1,6 +1,6 @@
 # 블로그 콘텐츠 이전 계획
-- 작성 2026-11-04 · 결정 확정 2026-11-05 · 상태: **계획·결정 확정, 실행 전**(8장)
-- 실행 브랜치(예정): `feature/private-content`
+- 작성 2026-11-04 · 결정 확정 2026-11-05 · 실행 전 점검 반영 2026-11-06 · 상태: **실행 중 — 0·1단계 완료(2026-11-06), 다음은 2단계**(결과는 `PROGRESS.md` 5-27)
+- 실행 브랜치: `feature/private-content`(`feature/content-migration-plan`에서 분기, 2026-11-06)
 
 ## 1. 왜 옮기는가
 - 걱정 세 가지: **빌드·배포 시간**, **저장소 용량(사진)**, **글·사진 원본을 사이트 밖에서 못 보게 하기**
@@ -63,10 +63,18 @@
 - Git LFS는 지금 쓰지 않는다. CI가 빌드할 때마다 LFS 대역폭 한도를 쓰고 설정이 하나 더 는다. 콘텐츠 저장소가 1GB에 가까워지면 다시 본다
 
 ## 7. 실행 단계(각 단계 = 빌드되는 최소 커밋 단위)
-0. **기준 측정** — 빌드 시간·`src/content` 크기·색인 크기를 PROGRESS에 기록
-1. **콘텐츠 저장소 만들기(히스토리 보존)** — 새 clone에서 `git filter-repo --subdirectory-filter src/content`로 콘텐츠의 커밋 기록만 뽑아 비공개 저장소 `my-homepage-content`로 push한다. `src/data/link-previews.json`은 루트 `link-previews.json`으로 옮긴다. 콘텐츠 저장소에도 `master`·`develop`을 만든다(9장)
+0. **기준 측정** — 빌드 시간·`src/content` 크기·색인 크기를 PROGRESS에 기록 — **완료(2026-11-06, `PROGRESS.md` 5-27)**
+1. **콘텐츠 저장소 만들기(히스토리 보존)** — **완료(2026-11-06, 커밋 17개, `master` = `develop` = `b35b4d3`)**. 새 clone에서 콘텐츠의 커밋 기록만 뽑아 비공개 저장소 `my-homepage-content`로 push한다. 콘텐츠 저장소에도 `master`·`develop`을 만든다(9장)
+   - `--subdirectory-filter src/content`만 쓰면 `src/data/link-previews.json`의 기록이 빠진다. 경로 두 개를 함께 골라 한 번에 옮긴다(2026-11-06 점검)
+     ```sh
+     git filter-repo \
+       --path src/content/ --path src/data/link-previews.json \
+       --path-rename src/content/: \
+       --path-rename src/data/link-previews.json:link-previews.json
+     ```
 2. **사이트 저장소를 서브모듈로 전환**(`feature/private-content`)
-   - `git rm -r src/content` → `git submodule add git@github.com:yuminc03/my-homepage-content.git src/content`
+   - `git rm -r src/content` → `git submodule add https://github.com/yuminc03/my-homepage-content.git src/content`
+   - 주소는 **HTTPS**다(2026-11-06 점검): 이 Mac의 SSH 키는 GitHub에 등록되어 있지 않고(`ssh -T git@github.com` → `Permission denied`), git은 `gh`의 HTTPS 인증을 쓴다. CI는 `.gitmodules` 주소가 아니라 deploy key로 따로 받으므로(3단계) 영향이 없다
    - `src/lib/linkPreview.ts`의 `CACHE_PATH`를 `src/content/link-previews.json`으로(컬렉션 glob은 `.md(x)`만 잡아 JSON과 겹치지 않는다)
    - `npm run build` 결과가 전환 전과 같은지(페이지 수·`search-index.json`) 비교
 3. **CI** — deploy key 등록·secret 추가, `deploy.yml`에 두 번째 checkout과 `node_modules/.astro/assets` 캐시
@@ -76,7 +84,17 @@
 6. **공개 히스토리에서 콘텐츠 지우기**(2026-11-05 하기로 결정)
    - 지우는 이유: 공개 히스토리에 **발표자 미공개 분석 수치**(`64f02a0`에 있었고 `3f569bc`에서 본문에서만 뺐다), 워터마크 전 Let'Swift 사진(`64f02a0`), 지운 예시 글이 남아 있다
    - 실행 전에 백업: `git clone --mirror`로 로컬 백업을 만든다. 결과가 이상하면 이것을 다시 강제 push해 되돌린다
-   - 명령: `git filter-repo --invert-paths --path src/content --path src/data/link-previews.json --prune-empty never --prune-degenerate never --commit-callback <아래 규칙>`
+   - 명령: `git filter-repo --prune-empty never --prune-degenerate never --commit-callback <아래 두 규칙>`
+   - **서브모듈 포인터는 남긴다**(2026-11-06 점검에서 찾은 문제): `--invert-paths --path src/content`를 쓰면 2단계 뒤 커밋의 **포인터(gitlink, 모드 `160000`)도 같은 경로라 함께 지워진다.** 그러면 정리된 `master`에는 콘텐츠도 포인터도 없고, `master` 강제 push가 배포를 돌려 **빈 사이트가 배포된다.** 그래서 경로 필터 대신 `commit-callback`에서 직접 고른다
+     ```python
+     # src/content 아래 변경과 link-previews.json 변경을 지우되, gitlink(모드 160000)는 남긴다
+     def is_content(c):
+         return c.filename == b'src/content' or c.filename.startswith(b'src/content/') \
+             or c.filename == b'src/data/link-previews.json'
+     commit.file_changes = [c for c in commit.file_changes
+                            if not is_content(c) or c.mode == b'160000']
+     ```
+     - `.gitmodules`는 지우지 않는다(서브모듈 주소만 있고 콘텐츠는 없다)
    - **잔디(기여 그래프)를 지킨다**: 잔디는 해시가 아니라 작성자 이메일·작성 날짜로 세고, filter-repo는 둘을 그대로 둔다. 다만 기본값은 콘텐츠만 바꾼 커밋을 빈 커밋으로 지워 버리므로(`master`에 10개, 2026-09-22~24), `--prune-empty never`·`--prune-degenerate never`로 **빈 커밋을 남긴다**
    - **빈 커밋의 메시지를 고친다**(사용자 요청): 바뀐 파일이 없어진 커밋만 골라(`commit-callback`에서 `file_changes`가 비고 부모가 하나 이하인 커밋) 메시지를 아래 형식으로 바꾼다. 원래 메시지는 맨 아래에 그대로 두어 `Co-Authored-By` 트레일러가 마지막 문단에 남게 한다. 옛 해시는 적지 않는다(옛 커밋을 찾아가는 단서가 되므로)
      ```text
@@ -93,8 +111,9 @@
    - **먼저 복사본에서 돌려 본다**(스크래치 폴더의 clone). 아래 셋이 모두 맞을 때만 실제 저장소에 적용한다
      - 날짜별 커밋 수가 전후로 같다: `git log --format=%ad --date=short master | sort | uniq -c`
      - 메시지가 바뀐 커밋이 정확히 빈 커밋 수와 같다: `git log --format=%s master | grep -c '^chore: 콘텐츠를 비공개 저장소로 옮겨 비운 커밋'`(지금 기준 `master` 10개)
-     - 어떤 커밋에도 `src/content`·`link-previews.json`이 없다: `git log --all --format=%h -- src/content src/data/link-previews.json`이 빈 출력
-     - callback이 경로 필터보다 먼저 돌아 빈 커밋을 못 찾으면, 경로 정리와 메시지 정리를 두 번에 나눠 돌린다
+     - 어떤 커밋에도 콘텐츠 파일이 없다: `git rev-list --all --objects | grep ' src/content/'`와 `git log --all --format=%h -- src/data/link-previews.json`이 빈 출력(`src/content` 자체는 포인터 커밋에 나오므로 `git log -- src/content`로는 보지 않는다)
+     - **포인터가 살아 있다**: `git ls-tree master src/content`가 `160000 commit <SHA>` 한 줄이고, 정리 전과 SHA가 같다. 복사본에서 `npm run build`가 정리 전과 같은 페이지 수로 끝난다
+     - 빈 커밋 판정은 위 규칙으로 `file_changes`를 거른 **뒤** 같은 callback 안에서 한다(거른 결과가 비고 부모가 하나 이하). 메시지 정리를 따로 돌릴 필요가 없다
    - 그 뒤 `master`·`develop`을 강제 push한다. 잔디 반영은 최대 하루쯤 걸릴 수 있다
    - 해시가 바뀐다(209개 중 152개). PROGRESS·CLAUDE.md의 해시 표기(약 415곳)는 `.git/filter-repo/commit-map`의 대응표로 스크립트를 돌려 한 번에 바꾼다
    - 포크가 0개라 다른 사본은 없다. 해시로 직접 열리는 캐시는 GitHub Support의 민감 정보 삭제 요청으로 지운다
@@ -104,7 +123,7 @@
 ## 8. 확정한 결정(2026-11-05)
 - 콘텐츠 저장소 이름: **`my-homepage-content`**
 - 공개 히스토리 정리(7장 6단계): **한다.** 빈 커밋은 남기고(잔디 유지) 메시지에 콘텐츠를 옮겼다는 설명을 붙인다
-- 서브모듈 포인터를 올리는 시점: **최소 커밋 단위로, Git Flow를 지켜서**(자세한 규칙은 9장)
+- 서브모듈 포인터를 올리는 시점: **최소 커밋 단위로, Git Flow를 지켜서**(자세한 규칙은 9장). 9장의 해석(콘텐츠 저장소도 `feature → develop → master`, 콘텐츠 커밋 하나마다 사이트 포인터 커밋 하나)이 맞다고 **2026-11-06 확인받았다**
 
 ## 9. 글 쓰는 흐름(전환 뒤)
 - 콘텐츠 저장소도 같은 Git Flow를 따른다: `feature/<글>` → `develop` → `master`
