@@ -1,6 +1,7 @@
 // 북마크 카드에 쓸 링크 정보(제목·설명·썸네일·파비콘)를 빌드할 때 가져온다
 // - 그 페이지의 <head>에서 OG 태그(og:title 등) → twitter: 태그 → <title>·description 순서로 읽는다
-// - 한 번 가져온 결과는 src/data/link-previews.json에 저장해 커밋한다. 다음 빌드(배포 포함)는 네트워크 없이 같은 카드를 그리고,
+// - 한 번 가져온 결과는 src/content/link-previews.json(비공개 콘텐츠 저장소)에 저장해 그 저장소에 커밋한다.
+//   어떤 글이 어떤 주소를 담는지도 콘텐츠라 글과 같은 곳에 둔다. 다음 빌드(배포 포함)는 네트워크 없이 같은 카드를 그리고,
 //   상대 사이트가 바뀌거나 잠시 죽어도 카드가 흔들리지 않는다. 다시 가져오려면 그 주소의 항목을 지우고 빌드한다
 // - 가져오지 못하면 null을 돌려주고 캐시에 남기지 않는다(카드는 주소만으로 그리고, 다음 빌드에서 다시 시도한다)
 // - 썸네일·파비콘은 실제로 이미지가 오는지 확인한 것만 남긴다(깨진 그림을 그리지 않기 위해)
@@ -16,7 +17,8 @@ export interface LinkPreview {
 }
 
 // 빌드 도구가 이 파일을 다른 위치로 묶어도 경로가 흔들리지 않게 import.meta.url 대신 작업 폴더(저장소 루트) 기준으로 잡는다
-const CACHE_PATH = resolve(process.cwd(), 'src/data/link-previews.json');
+// src/content는 서브모듈 루트다. 컬렉션 glob은 하위 폴더(projects·study·seminars)의 .md(x)만 찾으므로 이 JSON과 겹치지 않는다
+const CACHE_PATH = resolve(process.cwd(), 'src/content/link-previews.json');
 const TIMEOUT_MS = 8000;
 const HEADERS = {
 	'user-agent': 'Mozilla/5.0 (compatible; Lia.log-bookmark/1.0; +https://yuminc03.github.io/my-homepage/)',
