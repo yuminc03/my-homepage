@@ -1,5 +1,5 @@
 # 블로그 콘텐츠 이전 계획
-- 작성 2026-11-04 · 결정 확정 2026-11-05 · 실행 전 점검 반영 2026-11-06 · 상태: **실행 중 — 0·1단계 완료(2026-11-06), 다음은 2단계**(결과는 `PROGRESS.md` 5-27)
+- 작성 2026-11-04 · 결정 확정 2026-11-05 · 실행 전 점검 반영 2026-11-06 · 상태: **실행 중 — 0·1단계 완료(2026-11-06), 2단계 완료(2026-12-20), 다음은 3단계**(결과는 `PROGRESS.md` 5-27)
 - 실행 브랜치: `feature/private-content`(`feature/content-migration-plan`에서 분기, 2026-11-06)
 
 ## 1. 왜 옮기는가
@@ -72,10 +72,11 @@
        --path-rename src/content/: \
        --path-rename src/data/link-previews.json:link-previews.json
      ```
-2. **사이트 저장소를 서브모듈로 전환**(`feature/private-content`)
+2. **사이트 저장소를 서브모듈로 전환**(`feature/private-content`) — **완료(2026-12-20, 포인터 `b35b4d3`, 전환 전후 `dist/` 파일 257개 해시 동일)**
    - `git rm -r src/content` → `git submodule add https://github.com/yuminc03/my-homepage-content.git src/content`
+     - `git rm`은 무시된 파일(`.DS_Store`)을 남겨 폴더가 비지 않으므로 폴더째 지운 뒤 추가한다. `-b master`는 쓰지 않는다(`.gitmodules`에 `branch`가 들어가면 `submodule update --remote`가 포인터를 콘텐츠 `master` 최신으로 끌어올려 9장 규칙과 어긋난다)
    - 주소는 **HTTPS**다(2026-11-06 점검): 이 Mac의 SSH 키는 GitHub에 등록되어 있지 않고(`ssh -T git@github.com` → `Permission denied`), git은 `gh`의 HTTPS 인증을 쓴다. CI는 `.gitmodules` 주소가 아니라 deploy key로 따로 받으므로(3단계) 영향이 없다
-   - `src/lib/linkPreview.ts`의 `CACHE_PATH`를 `src/content/link-previews.json`으로(컬렉션 glob은 `.md(x)`만 잡아 JSON과 겹치지 않는다)
+   - `src/lib/linkPreview.ts`의 `CACHE_PATH`를 `src/content/link-previews.json`으로(컬렉션 glob은 `.md(x)`만 잡아 JSON과 겹치지 않는다). 공개 저장소의 `src/data/link-previews.json`은 지운다(콘텐츠 저장소 것과 같은 블롭)
    - `npm run build` 결과가 전환 전과 같은지(페이지 수·`search-index.json`) 비교
 3. **CI** — deploy key 등록·secret 추가, `deploy.yml`에 두 번째 checkout과 `node_modules/.astro/assets` 캐시
    - **포인터 검사 단계**: 콘텐츠를 받은 뒤 `git -C src/content merge-base --is-ancestor <포인터 SHA> origin/master`가 실패하면 배포를 멈춘다. 콘텐츠 저장소 `master`에 병합되지 않은 글이 사이트에 나가는 것을 막는다
