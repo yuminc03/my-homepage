@@ -1,7 +1,13 @@
 # 진행 상황
-- 최종 업데이트: 2026-09-24 (세미나 기록 4개 완성, 모두 `develop`에 병합 `2d40dcc`, `develop` push 완료, **다음은 `master` 배포**)
+- 최종 업데이트: 2026-12-22 (콘텐츠 이전 `PLAN.md` 7장 **3단계 CI·4단계 권한 없는 clone 확인 완료·push**, 다음은 5단계 배포)
 - 이 문서 하나만 읽으면 새 채팅에서 바로 이어서 작업할 수 있도록 정리한 단일 기준 문서다
-- **새 채팅은 여기부터**: 지금 브랜치는 **`develop`**(`2d40dcc`, `feature/seminar-apple-pr-event` 병합 — 기능 브랜치는 남아 있지 않다)이다. 작업 트리는 깨끗하다(재료 폴더 `seminar_apple_pr_event/`는 2026-09-24 사용자 요청으로 지웠다). **`develop`은 2026-09-24 세션 끝에 push했다**(`origin/develop` = 로컬 `develop`). **다음 할 일(사용자 확인 후): ① `develop` → `master` 병합 push로 배포**(세미나 3개 · 사진 칸 비율 · 워터마크가 아직 배포 전, 사용자가 다음 날 새 채팅에서 하기로 함) ② Actions 실행 성공 확인 ③ 실제 주소에서 세미나 목록·상세 4개 확인. 그 뒤는 다음 콘텐츠(스터디는 아직 0개)
+- **새 채팅은 여기부터**: 지금 브랜치는 **`feature/private-content`**이다(`feature/content-migration-plan`에서 분기, 2026-11-06 — `origin`에 push함(4단계 기록까지 2026-12-22 push), `develop` 병합은 안 함. `feature/content-migration-plan`은 로컬에만 있고 그 커밋은 이 브랜치에 모두 들어 있다). 작업 트리에는 추적하지 않는 `template/`만 있다(건드리지 않는다). **지금 하는 일: 블로그 콘텐츠 이전** — 기준 문서는 루트 **`PLAN.md`**. **0단계(기준 측정)·1단계(비공개 저장소 `my-homepage-content` 생성·push)·2단계(서브모듈로 전환, 2026-12-20)·3단계(CI, 2026-12-22)·4단계(권한 없는 clone 확인, 2026-12-22)는 끝났다**(결과는 5-27). `src/content`는 이제 서브모듈(포인터 `b35b4d3`)이고 링크 카드 캐시는 `src/content/link-previews.json`이다. 새로 받을 때는 `git clone --recurse-submodules`(받아 둔 곳은 `git submodule update --init`). CI는 이제 콘텐츠를 읽기 전용 deploy key(secret `CONTENT_DEPLOY_KEY`)로 받아 빌드하고, 포인터가 콘텐츠 `master`에 없으면 `master`에서 멈추며, 변환한 사진을 캐시한다. `master`가 아닌 브랜치는 `gh workflow run deploy.yml --ref <브랜치>`로 **빌드만** 시험할 수 있다(배포 작업은 `master`에서만). 콘텐츠 권한 없이 받은 공개 저장소도 빌드된다(4단계, 코드 변경 없음). **다음 할 일: `PLAN.md` 7장 5단계 배포**(`develop` 병합 → 콘텐츠 `master` 확인 → `develop` → `master`, 실제 주소와 github.com에서 `src/content`가 열리지 않는지 확인). **`develop`·`master` 병합은 5단계(배포)에서 사용자 확인 뒤에 한다**. 사이트 배포 상태는 그대로다(`master` `680fdaa`, 2026-09-28). 새 콘텐츠·실기기 확인·개발 과정 설명 세션은 이전이 끝난 뒤로 미뤘다
+- **마지막 세션(2026-12-22, 이어서)**: **콘텐츠 이전 4단계(권한 없는 clone 확인)를 했다.** scratchpad에 공개 저장소를 GitHub에서 서브모듈 없이 받아 `npm ci` → `npm run build` — 경고만 나오고 **성공**(4페이지 + 빈 검색 색인 `[]`, 화면마다 빈 목록 안내 문구), `src/content`에 파일이 생기지 않았다. 인증 없이 `git submodule update --init`은 실패하고, 콘텐츠 저장소는 github.com·API 모두 404. 계획의 "빈 컬렉션 처리"는 필요 없어 **코드 변경 없음**. 결과는 5-27, 문서 커밋만 push
+- **그 전 세션(2026-12-22)**: **콘텐츠 이전 3단계(CI)를 설명한 뒤 실행했다.** 시작 전 iCloud 사본을 또 지웠다 — 이번에는 **서브모듈 안 글·사진 사본 26개**(원본과 `cmp`로 모두 같음 확인 뒤 삭제), `dist/`, `node_modules` 85개(`npm ci`), `node_modules/.astro/data-store 2.json`. 읽기 전용 deploy key·secret을 `gh`로 등록하고 개인 키는 지웠다. `deploy.yml`을 4개 커밋으로 고쳤다(배포는 `master`에서만 → 콘텐츠 받기 → 포인터 검사 → 사진 캐시). 커밋마다 push하고 `gh workflow run --ref feature/private-content`로 실제 러너(ubuntu-26.04)에서 돌려 모두 성공, 배포는 skipped. CI 아티팩트가 로컬 기준과 257개 파일 모두 같고, 캐시 적중 실행은 사진 99개를 다시 써 빌드가 4.08 → 1.44초. 결과는 5-27, 커밋은 12장
+- **그 전 세션(2026-12-20)**: **콘텐츠 이전 2단계(서브모듈로 전환)를 실행했다.** 시작 전 ` 2` 사본(`dist/`·`node_modules` 9,268개·`.git/index 2`)을 지우고 `npm ci`. 전환 전에 빌드해 기준(HTML 9개·`search-index.json` sha256)이 11-06과 같음을 다시 확인하고 `dist/` 257개 파일의 해시를 모두 저장했다. `git rm -r src/content` 뒤 무시된 `.DS_Store` 때문에 폴더를 통째로 지우고 HTTPS 주소로 `git submodule add`(포인터 `b35b4d3`) — `-b master`로 들어간 `.gitmodules`의 `branch` 줄은 9장 규칙과 어긋나 뺐다. 세 컬렉션 트리 해시가 전과 같고, 전환 뒤 빌드의 `dist/` 257개가 해시까지 같다. 이어서 `linkPreview.ts`의 `CACHE_PATH`를 `src/content/link-previews.json`으로 바꾸고 `src/data/link-previews.json`을 지웠다 — 다시 빌드해도 `dist/`가 같고, 캐시 파일 수정 시각이 clone 시각 그대로라 네트워크로 다시 가져오지 않았다. 틀린 안내가 된 CLAUDE.md·`docs/content-templates/README.md`의 캐시 경로도 고쳤다(글 쓰는 흐름 전체는 7단계). 사용자 요청으로 최소 단위 커밋 4개(`c3e4a2f` 서브모듈 전환 → `374daee` 캐시 경로 → `acb13db` 안내 경로 수정 → 이 기록, 12장)로 나눠 `feature/private-content`에 커밋했다. 커밋마다 그 상태로 빌드해 `dist/` 257개 해시가 같음을 확인했다. 이어서 사용자 요청으로 **`origin/feature/private-content`에 push**했고, **3단계는 사용자 지시로 시작 대기**로 두었다
+- **그 전 세션(2026-11-06)**: **콘텐츠 이전 0·1단계를 실행했다.** 시작 전 점검에서 계획의 문제 3가지를 찾아 `PLAN.md`에 반영했다 — ① 6단계의 `--invert-paths --path src/content`는 **서브모듈 포인터(gitlink)까지 지워** 정리된 `master`가 빈 사이트로 배포된다 → `commit-callback`에서 모드 `160000`만 남기도록 바꾸고 검증 항목에 "포인터가 살아 있다"를 추가 ② 이 Mac의 SSH 키가 GitHub에 없어(`Permission denied`) **서브모듈 주소는 HTTPS** ③ `--subdirectory-filter`는 `link-previews.json` 기록을 놓쳐 **`--path` 두 개 + `--path-rename`** 으로 한 번에 뽑기. 포인터 규칙(9장) 해석은 맞다고 확인받았다. 기준 측정 결과 **빌드는 5초 안팎이고 CI 시간 대부분은 설치·배포 대기**였다(5-27). 콘텐츠 저장소는 커밋 17개, `master` = `develop` = `b35b4d3`이고 내용이 사이트 `master`와 같은 것을 확인했다. `git-filter-repo`를 Homebrew로 설치했다. 작업 전 ` 2` 사본(`dist/` 4개·`node_modules` 112개)이 있어 `dist/`를 지우고 `npm ci`로 다시 설치했다
+- **마지막 세션(2026-11-04~05)**: **블로그 콘텐츠 이전 계획을 세웠다(코드 변경 없음).** 사용자는 처음에 "Markdown이라 글이 늘면 느려진다"고 걱정했는데, 물어보니 실제 걱정은 ① 빌드·배포 시간 ② 사진 때문에 커지는 저장소 용량 ③ **글·사진은 Pages 주소로만 보이고 사이트 밖(github.com·git 히스토리)에서는 원본을 허락 없이 볼 수 없게 하기**였다. SSG라 방문자 속도는 문제가 아니고 ③의 원인은 저장소 공개(5-20)라고 정리했다. 후보 6개(서브모듈 분리·GitHub Pro·빌드 결과만 공개·Notion loader·외부 이미지 저장소·DB)를 비교해 **공개 코드 저장소 + `src/content` 자리의 비공개 서브모듈 `my-homepage-content`** 로 정했다(읽기 전용 deploy key, CI는 `node_modules/.astro/assets`만 캐시, 포인터가 콘텐츠 `master`에 없으면 배포를 멈추는 검사). 조사 중 **공개 히스토리 `64f02a0`에 발표자 미공개 분석 수치와 워터마크 전 사진이 남아 있음**을 찾아 히스토리 정리를 하기로 했다. 사용자가 **잔디(기여 그래프)가 사라질까** 걱정해서 — 잔디는 해시가 아니라 작성자 이메일·작성 날짜로 세므로 — `--prune-empty never`로 빈 커밋(`master` 10개)을 남기고, **그 메시지를 `chore: 콘텐츠를 비공개 저장소로 옮겨 비운 커밋 (원래: …)` + 설명 + 원래 메시지로 바꾸기로** 했다(사용자 요청). 포인터는 "최소 커밋 단위, Git Flow 준수"(콘텐츠 저장소도 `feature → develop → master`, 콘텐츠 커밋마다 포인터 커밋 하나 — `PLAN.md` 9장, 사용자에게 이 해석이 맞는지 물어 둠). 커밋 `ea4d118`·`866e276`·`cf0e52c`·`a530337` + 이 문서 갱신. **`git-filter-repo`는 아직 설치되어 있지 않다.** 강제 push 직전에는 복사본 검증 결과(날짜별 커밋 수·바뀐 메시지 수·콘텐츠 경로 없음)를 보여 주고 다시 확인받는다
+- **마지막 세션(2026-09-28)**: **배포만 했다.** `develop`(15커밋: 세미나 3개 · 사진 워터마크 · 사진 칸 비율 · 문서)을 사용자 확인 뒤 `master`에 `--no-ff` 병합 `680fdaa` → push → GitHub Actions run 36424222449 성공. 실제 주소에서 홈·세미나 목록·상세 4개·검색 색인 200, 목록의 세션 수(4·1·3·2개), 새 글 3개의 OG 이미지 200, 본문 이미지 46개 모두 200, `PhotoPair`의 `aspect`(1/2·2/3·3/4)가 HTML에 들어간 것을 확인했다. 배포 전 `dist/`와 `node_modules`에 iCloud ` 2` 사본(`node_modules` 145개)이 있어 지우고 `npm ci`로 다시 설치했다. Actions 로그에 `ubuntu-latest`가 **2026-10-19부터 Ubuntu 26으로 바뀐다**는 안내가 떴다 — 지금은 조치하지 않고, 그 뒤 첫 배포가 실패하면 확인한다
 - **마지막 세션(2026-09-24, 이어서)**: **WWDC26 글을 사용자와 확인·커밋하고, Apple Korea PR 프라이빗 이벤트 글을 써서 커밋했다.** 중간에 `feature/seminar-idea-playground`를 `develop`에 병합(`c2ac9e0`)·삭제하고 `feature/seminar-apple-pr-event`를 새로 땄다(두 브랜치가 모두 `PROGRESS.md`를 고쳐 충돌하지 않게 먼저 병합했다). 아래는 WWDC26 확인 내용. 고친 것: 개발자 스토리에서 **발표 제목을 빼고 시연을 "영상 편집 앱에서"로 흐렸다**(회사를 짐작할 수 없게, 따옴표 안의 실제 명령어도 뺐다) · `AutoLayout` → **`Auto Layout`** · `entity` → **`Entity`**로 통일 · `appTransaction` → **`AppTransaction` 안의 `appTransactionID`** · Xcode 문단에 주어를 넣고 계획 모드를 "**Xcode가 먼저 수정하고 개발자가 검토하는 방식**"으로(사용자 설명) · 굿즈는 노트가 아니라 **책 모양 핀 배지 종이 케이스**라 대체 텍스트·캡션을 고치고 파일을 `photo-case.jpg`로 바꿨다 · 마지막 문단은 "이날 발표는 녹화본이 없지만 WWDC26 세션 영상을 참고하면 된다"로. **그대로 둔 것**: MLX 문장(사용자 필기), 제목의 `(오프라인)`(공식 행사명). 커밋은 **`110ccc4` WWDC26 글 → `1b2993f` letswift 워터마크·`aspect`** 두 개(같은 브랜치 `feature/seminar-idea-playground`). **`develop` 병합·배포는 아직**이다
   - **`.gitignore`의 `/seminar_*/`는 넣지 않기로 했다**(2026-09-24 사용자 결정 — 나중에 `seminar`로 시작하는 폴더가 저장소에 생길 수 있다). 되돌렸다. 대신 재료 폴더 `seminar_apple_pr_event/`는 글을 쓴 뒤 **사용자가 지운다**. 그때까지 `git status`에 `??`로 보이니 **`git add .`·`git add -A`를 쓰지 말고 경로를 지정해 스테이징한다**
   - Astro 7은 **`astro dev`도 백그라운드로 분리되어 계속 떠 있다**(`preview`와 같다). 끄려면 `npx astro dev stop`, 상태는 `npx astro dev status`
@@ -24,7 +30,7 @@
 
 ## 1. 한눈에 보기
 - **무엇을 만드나**: iOS 개발자 Chu Yumin의 개인 홈페이지(자기소개·프로젝트·스터디 기록·세미나 기록). 사이트 이름은 **`Lia.log`**(2026-09-21, 5-21)
-- **지금 단계**: 디자인 시안 완료, 기술 스택 확정(Astro + 일반 CSS), **Astro 프로젝트 생성**(임시 홈 1장, 빌드 확인), **전역 토큰 CSS 이식**(`src/styles/tokens.css`), **콘텐츠 컬렉션 스키마**(프로젝트·스터디·세미나, MDX) , **공통 셸**(테마 버튼·메뉴바·Dock 자동 숨김·창·시계, 목록 틀 3개), **홈 페이지**(첫 화면·iPhone 목업·최근 기록), **프로젝트 목록·상세**(필터 칩·카드·상세 페이지) — 여기까지 `develop` 병합·원격 push 완료. **스터디 목록·글**(카드·필터·글 페이지·목차·코드 블록·읽는 시간)까지 `develop` 병합·push 완료(2026-09-20, 병합 `4351c43`, 결정은 5-15). **세미나 목록·행사 상세**(타임라인·가로/세로 카드·표지 사진·사진 컴포넌트 3종·홈 최근 기록 링크)도 브라우저 확인까지 마치고 `develop`에 병합·push했다(2026-09-20, 병합 `8f704a4`, 결정은 5-16). **페이지 전환 모션**(View Transitions·스크립트 재실행·전환 종류별 모션)도 브라우저 확인까지 마치고 `develop`에 병합·push했다(2026-09-20, 병합 `0cd15af`, 결정은 5-17). **콘텐츠 검색**(빌드 색인 JSON·찾기 헬퍼·`<dialog>` 검색 창·⌘K·돋보기 버튼)도 브라우저 확인까지 마치고 `develop`에 병합·push했다(2026-09-21, 병합 `d81c5fc`, 결정은 5-19). **여기까지로 계획한 화면·기능은 모두 끝났다.** 이어서 **GitHub Actions 배포**를 붙이고 저장소를 공개로 전환해 `develop` → `master` 병합 `ea31474`로 첫 배포에 성공했다(2026-09-21, 결정은 5-20). 그 뒤 사이트 이름 `Lia.log`·파비콘(5-21), 첫 프로젝트 Pointer Quest, README, 북마크 카드(5-22), 공유 카드 OG(5-23)까지 배포했고(`master` `81b7ac3`, 2026-09-22), 글꼴 직접 제공(5-24)·예시 글 정리는 `develop`에만 있다(2026-09-23). **세미나 양식 확장(5-25: 주최·세션 한눈에 보기·세션 수)과 첫 세미나 기록 10 Years of Let'Swift**도 끝내 **`master` `dc3db99`로 배포했다**(2026-09-23). 2026-09-23~24에 세미나 기록 3개(**WWDC26 하이라이트 · 아이디어 플레이그라운드 · Apple Korea PR 프라이빗 이벤트**)와 사진 워터마크(2-9)·사진 칸 비율 옵션(5-26)을 더했고, 모두 `develop`에 병합했다(`c2ac9e0`·`2d40dcc`, push 완료, **배포 전**). 남은 것은 **배포 · 실제 콘텐츠 계속 · 실기기 확인 · 개발 과정 설명 세션**이다(2-1의 3)
+- **지금 단계**: 디자인 시안 완료, 기술 스택 확정(Astro + 일반 CSS), **Astro 프로젝트 생성**(임시 홈 1장, 빌드 확인), **전역 토큰 CSS 이식**(`src/styles/tokens.css`), **콘텐츠 컬렉션 스키마**(프로젝트·스터디·세미나, MDX) , **공통 셸**(테마 버튼·메뉴바·Dock 자동 숨김·창·시계, 목록 틀 3개), **홈 페이지**(첫 화면·iPhone 목업·최근 기록), **프로젝트 목록·상세**(필터 칩·카드·상세 페이지) — 여기까지 `develop` 병합·원격 push 완료. **스터디 목록·글**(카드·필터·글 페이지·목차·코드 블록·읽는 시간)까지 `develop` 병합·push 완료(2026-09-20, 병합 `4351c43`, 결정은 5-15). **세미나 목록·행사 상세**(타임라인·가로/세로 카드·표지 사진·사진 컴포넌트 3종·홈 최근 기록 링크)도 브라우저 확인까지 마치고 `develop`에 병합·push했다(2026-09-20, 병합 `8f704a4`, 결정은 5-16). **페이지 전환 모션**(View Transitions·스크립트 재실행·전환 종류별 모션)도 브라우저 확인까지 마치고 `develop`에 병합·push했다(2026-09-20, 병합 `0cd15af`, 결정은 5-17). **콘텐츠 검색**(빌드 색인 JSON·찾기 헬퍼·`<dialog>` 검색 창·⌘K·돋보기 버튼)도 브라우저 확인까지 마치고 `develop`에 병합·push했다(2026-09-21, 병합 `d81c5fc`, 결정은 5-19). **여기까지로 계획한 화면·기능은 모두 끝났다.** 이어서 **GitHub Actions 배포**를 붙이고 저장소를 공개로 전환해 `develop` → `master` 병합 `ea31474`로 첫 배포에 성공했다(2026-09-21, 결정은 5-20). 그 뒤 사이트 이름 `Lia.log`·파비콘(5-21), 첫 프로젝트 Pointer Quest, README, 북마크 카드(5-22), 공유 카드 OG(5-23)까지 배포했고(`master` `81b7ac3`, 2026-09-22), 글꼴 직접 제공(5-24)·예시 글 정리는 `develop`에만 있다(2026-09-23). **세미나 양식 확장(5-25: 주최·세션 한눈에 보기·세션 수)과 첫 세미나 기록 10 Years of Let'Swift**도 끝내 **`master` `dc3db99`로 배포했다**(2026-09-23). 2026-09-23~24에 세미나 기록 3개(**WWDC26 하이라이트 · 아이디어 플레이그라운드 · Apple Korea PR 프라이빗 이벤트**)와 사진 워터마크(2-9)·사진 칸 비율 옵션(5-26)을 더했고, 모두 `develop`에 병합한 뒤(`c2ac9e0`·`2d40dcc`) **2026-09-28 `master` `680fdaa`로 배포했다**. 남은 것은 **실제 콘텐츠 계속 · 실기기 확인 · 개발 과정 설명 세션**이다(2-1의 3)
 - **시안 진행도**
   - 데스크톱 7화면(홈·목록 3·상세 3) — 완료
   - 모바일 7화면(홈 화면 메타포) — 완료
@@ -33,24 +39,26 @@
   - 데스크톱 창 ✕ 닫기 버튼 — 채택(2026-09-14), 데스크톱 창 화면 6장에 반영, `develop` 병합
 - **기술 스택**: Astro + 일반 CSS + TypeScript + Markdown Content Collections 확정(2026-09-14). 비교·약점·면접 질문은 `docs/tech-stack.md`
 - **시안 캔버스**: https://claude.ai/code/artifact/48a3c34c-b882-4f13-8e2f-7e3668bdb7b1 (v22, 페이지 5개 · 아트보드 25장)
-- **Git**: 시안·기술 스택 문서·`.claude/settings.json`(`92083d0`)이 `develop`에 반영되어 있다. `feature/astro-setup`(커밋 4개)을 `develop`에 병합 `004589b` → 브랜치 삭제(2026-09-14). `feature/site-shell`(테마 버튼 `872ec4b`, 공통 셸 `20d40c8`, Dock 자동 숨김 `e8eea35`, 시계 `88e86ca`, 문서 `cfe9270`)을 `develop`에 병합 `0227fa3` → 브랜치 삭제(2026-09-15). `feature/home-page`(첫 화면 `9907ebe`, iPhone 목업 `6da0b04`, 문서 `f6741d5`, 최근 기록 `062e860`, 문서 `1f8cbb8`)를 `develop`에 병합 `8c7568f` → 브랜치 삭제 → push(2026-09-16), 뒤이어 문서 `a725134` push. `feature/project-pages`(기능 12 + 문서 3, 커밋 목록은 12장)를 `develop`에 병합 `53f528e` → 로컬·원격 브랜치 삭제 → push(2026-09-18). `feature/study-pages`(기능 9 + 문서 2, 커밋 목록은 12장)를 `develop`에 병합 `4351c43` → 브랜치 삭제 → push(2026-09-20). `feature/seminar-pages`(기능 7 + 문서 1, 커밋 목록은 12장)를 `develop`에 병합 `8f704a4` → 브랜치 삭제 → push(2026-09-20). 이어서 `feature/page-transitions`(병합 `0cd15af`) · `feature/content-search`(병합 `d81c5fc`) · `feature/deploy`(병합 `36f0456`) · `feature/site-name-favicon`(병합 `cc6040f`)까지 병합·삭제했다. 2026-09-22~23에는 `feature/real-content`(`6354a23`) · `feature/readme`(`5b8237c`) · `feature/bookmark-card`(`56027aa`) · `feature/og-meta`(`15cff8f`) · `feature/self-host-font`(`17a722e`) · `feature/content-templates`(`603b658`)를 병합·삭제했다. `feature/seminar-sessions`(`b615ca9`)까지 병합·삭제했다. 2026-09-24 `feature/seminar-idea-playground`(`c2ac9e0`)·`feature/seminar-apple-pr-event`(`2d40dcc`)를 병합·삭제하고 `develop`을 push했다(2026-09-24). **원격**(`master`는 2026-09-23 기준): `origin/develop` = 로컬 `develop`과 같음(2026-09-23 push), `origin/master` = `dc3db99`(로컬 `master`와 같음). `develop` → `master` 병합은 첫 배포 `ea31474`, Lia.log 배포 `398be50`, 콘텐츠·README·카드 배포 `81b7ac3`, 글꼴·세미나 배포 `dc3db99` 네 번 했다(12장)
-- **다음 단계**: 홈 완료 → 프로젝트 목록·상세 완료(병합·push 완료) → 스터디 목록·글 완료(병합 `4351c43`, 5-15) → 세미나 목록·행사 상세 완료(병합 `8f704a4`, 5-16) + 홈 최근 기록 링크를 상세로(함께 끝냄) → 페이지 전환 모션 완료(병합 `0cd15af`, 5-17) → 콘텐츠 검색 완료(병합 `d81c5fc`, 5-19) → 배포 완료(`ea31474`, 5-20) → 사이트 이름 Lia.log·로고·파비콘 완료(`cc6040f`, 배포 `398be50`, 5-21) → Pointer Quest·README·북마크 카드·OG 완료(배포 `81b7ac3`) → 글꼴 직접 제공·예시 글 정리 완료(`develop`만) → 세미나 양식 확장·첫 세미나 기록 완료(5-25, 배포 `dc3db99`) → 세미나 기록 3개·워터마크·사진 칸 비율 완료(2026-09-24, **배포 전**) → **배포** → **실제 콘텐츠 계속**(사용자가 천천히 채움, 스터디 0개) → 실기기 확인(사용자가 보고 알려 줌) → **마지막: 개발 과정 설명 세션**(2026-09-17 요청). 화면마다 `develop`에서 `feature/*` 브랜치를 새로 만든다
+- **Git**: 시안·기술 스택 문서·`.claude/settings.json`(`92083d0`)이 `develop`에 반영되어 있다. `feature/astro-setup`(커밋 4개)을 `develop`에 병합 `004589b` → 브랜치 삭제(2026-09-14). `feature/site-shell`(테마 버튼 `872ec4b`, 공통 셸 `20d40c8`, Dock 자동 숨김 `e8eea35`, 시계 `88e86ca`, 문서 `cfe9270`)을 `develop`에 병합 `0227fa3` → 브랜치 삭제(2026-09-15). `feature/home-page`(첫 화면 `9907ebe`, iPhone 목업 `6da0b04`, 문서 `f6741d5`, 최근 기록 `062e860`, 문서 `1f8cbb8`)를 `develop`에 병합 `8c7568f` → 브랜치 삭제 → push(2026-09-16), 뒤이어 문서 `a725134` push. `feature/project-pages`(기능 12 + 문서 3, 커밋 목록은 12장)를 `develop`에 병합 `53f528e` → 로컬·원격 브랜치 삭제 → push(2026-09-18). `feature/study-pages`(기능 9 + 문서 2, 커밋 목록은 12장)를 `develop`에 병합 `4351c43` → 브랜치 삭제 → push(2026-09-20). `feature/seminar-pages`(기능 7 + 문서 1, 커밋 목록은 12장)를 `develop`에 병합 `8f704a4` → 브랜치 삭제 → push(2026-09-20). 이어서 `feature/page-transitions`(병합 `0cd15af`) · `feature/content-search`(병합 `d81c5fc`) · `feature/deploy`(병합 `36f0456`) · `feature/site-name-favicon`(병합 `cc6040f`)까지 병합·삭제했다. 2026-09-22~23에는 `feature/real-content`(`6354a23`) · `feature/readme`(`5b8237c`) · `feature/bookmark-card`(`56027aa`) · `feature/og-meta`(`15cff8f`) · `feature/self-host-font`(`17a722e`) · `feature/content-templates`(`603b658`)를 병합·삭제했다. `feature/seminar-sessions`(`b615ca9`)까지 병합·삭제했다. 2026-09-24 `feature/seminar-idea-playground`(`c2ac9e0`)·`feature/seminar-apple-pr-event`(`2d40dcc`)를 병합·삭제하고 `develop`을 push했다(2026-09-24). **원격**(`master`는 2026-09-23 기준): `origin/develop` = 로컬 `develop`과 같음(2026-09-23 push), `origin/master` = `680fdaa`(2026-09-28, 로컬 `master`와 같음). `develop` → `master` 병합은 첫 배포 `ea31474`, Lia.log 배포 `398be50`, 콘텐츠·README·카드 배포 `81b7ac3`, 글꼴·세미나 배포 `dc3db99`, 세미나 3개·워터마크 배포 `680fdaa` 다섯 번 했다(12장)
+- **다음 단계**: 홈 완료 → 프로젝트 목록·상세 완료(병합·push 완료) → 스터디 목록·글 완료(병합 `4351c43`, 5-15) → 세미나 목록·행사 상세 완료(병합 `8f704a4`, 5-16) + 홈 최근 기록 링크를 상세로(함께 끝냄) → 페이지 전환 모션 완료(병합 `0cd15af`, 5-17) → 콘텐츠 검색 완료(병합 `d81c5fc`, 5-19) → 배포 완료(`ea31474`, 5-20) → 사이트 이름 Lia.log·로고·파비콘 완료(`cc6040f`, 배포 `398be50`, 5-21) → Pointer Quest·README·북마크 카드·OG 완료(배포 `81b7ac3`) → 글꼴 직접 제공·예시 글 정리 완료(`develop`만) → 세미나 양식 확장·첫 세미나 기록 완료(5-25, 배포 `dc3db99`) → 세미나 기록 3개·워터마크·사진 칸 비율 완료(2026-09-24, 배포 `680fdaa` 2026-09-28) → **실제 콘텐츠 계속**(사용자가 천천히 채움, 스터디 0개) → 실기기 확인(사용자가 보고 알려 줌) → **마지막: 개발 과정 설명 세션**(2026-09-17 요청). 화면마다 `develop`에서 `feature/*` 브랜치를 새로 만든다
 
 ## 2. 새 채팅에서 이어서 시작하기
 ### 2-1. 지금 바로 할 일
+0. **콘텐츠 이전 계획(2026-11-04)은 루트 `PLAN.md`를 따른다.** 글·사진 원본을 비공개 콘텐츠 저장소(`src/content` 자리 서브모듈)로 옮기는 계획이다. 브랜치 **`feature/content-migration-plan`**에 커밋했고, 실행 브랜치 `feature/private-content`가 그 위에 이어진다(2026-11-06 `origin`에 push, `develop` 병합 안 함). **2026-11-05에 `PLAN.md` 8장의 결정 3가지를 모두 받았다** — 저장소 이름 `my-homepage-content` · 공개 히스토리 정리 **함**(빈 커밋은 잔디를 지키려고 남기고 메시지에 "콘텐츠를 비공개 저장소로 옮겨 비운 커밋"이라고 적는다, 7장 6단계) · 포인터는 최소 커밋 단위로 Git Flow를 지켜서(9장, 해석 확인 2026-11-06). **2026-11-06에 0단계(기준 측정)·1단계(콘텐츠 저장소 생성)를, 2026-12-20에 2단계(서브모듈로 전환)를 끝냈다**(5-27). **2026-12-22에 3단계(CI)와 4단계(권한 없는 clone 확인)도 끝냈다**(5-27). **다음은 7장 5단계 배포**다. 실행 브랜치는 `feature/private-content`(3단계까지 push됨)다. deploy key 등록과 secret 추가는 GitHub 설정 화면 작업이라 사용자와 함께 한다. 강제 push 직전에는 복사본 검증 결과를 보여 주고 한 번 더 확인받는다
 1. `git status`로 브랜치와 작업 트리를 확인한다
-   - 기대 상태(2026-09-24 세션 끝): **`develop` 브랜치**, 마지막 커밋은 문서(`docs:`) 커밋(그 앞이 병합 `2d40dcc`). 기능 브랜치는 없다. 작업 트리 깨끗(재료 폴더는 지웠다). 재료 폴더 `seminar_*/`는 `.gitignore`에 넣지 않았으므로 새 재료가 오면 **경로를 지정해 스테이징**한다
-   - 로컬 `develop`에 `feature/seminar-idea-playground`(`c2ac9e0`)·`feature/seminar-apple-pr-event`(`2d40dcc`) 병합이 들어 있다. **`origin/develop`에 push했다**(2026-09-24). `origin/master` = `dc3db99`(2026-09-23 배포)
-   - **배포되지 않은 것**: 사진 칸 비율 옵션(5-26) · 워터마크(2-9) · 세미나 3개(아이디어 플레이그라운드 · WWDC26 · Apple PR 이벤트). 문서만 고친 커밋은 `develop`에만 쌓는다
+   - 기대 상태(2026-09-28 세션 끝, 2026-11-04에 `feature/content-migration-plan`이 추가됨): **`develop` 브랜치**, 마지막 커밋은 배포 결과를 적은 문서(`docs:`) 커밋. 기능 브랜치는 없다. 작업 트리 깨끗. 재료 폴더 `seminar_*/`는 `.gitignore`에 넣지 않았으므로 새 재료가 오면 **경로를 지정해 스테이징**한다
+   - 로컬 `develop`에 `feature/seminar-idea-playground`(`c2ac9e0`)·`feature/seminar-apple-pr-event`(`2d40dcc`) 병합이 들어 있다. **`origin/develop`에 push했다**(2026-09-24). `origin/master` = `680fdaa`(2026-09-28 배포)
+   - **배포되지 않은 기능·콘텐츠는 없다**(2026-09-28 `680fdaa`). 문서만 고친 커밋은 `develop`에만 쌓는다
    - 스터디에 글이 없어 빌드 때 "컬렉션이 비었다" 경고가 나오는 것은 정상이다(세미나는 2026-09-23부터 글이 있다). 글·이미지를 지운 뒤에는 `node_modules/.astro`를 지우고 빌드한다(2-2)
    - ` 2`가 붙은 파일·폴더가 다시 보이면 iCloud 동기화 사본이다(2-2 끝). **묻지 않고 바로 지운다**(2026-09-22 사용자 결정)
    - **`master`에 push하면 배포가 돌아간다** — 실제 콘텐츠가 준비되면 `develop` → `master` 병합으로 다시 배포한다. 문서만 고칠 때는 `develop`에만 push한다
 2. Node는 **nvm의 24**를 쓴다. 셸 기본값이 21.7.3이라 명령 전에 `source ~/.nvm/nvm.sh && nvm use`(`.nvmrc` = 24)를 먼저 실행한다. 검증 방법은 2-2
-3. **2026-09-23 배포 완료**: 글꼴 직접 제공(5-24) · 예시 글 정리 · Pointer Quest 진행 기간 · 세미나 양식 확장(5-25) · 첫 세미나 기록을 `develop` → `master` 병합 `dc3db99`로 한 번에 배포했다(run 35821441390 성공). 실제 주소에서 홈·세미나 목록·행사 상세·검색 색인·프로젝트 상세 200, 상세의 세션 한눈에 보기·주최·세션 수·북마크 카드·표지 OG를 확인했다. (그 전 배포는 2026-09-22 `81b7ac3`)
+3. **2026-09-28 배포 완료**: 세미나 3개(아이디어 플레이그라운드 · WWDC26 · Apple PR 이벤트) · 워터마크(2-9) · 사진 칸 비율(5-26)을 `develop` → `master` 병합 `680fdaa`로 배포했다(run 36424222449 성공, 실제 주소 확인 완료). 그 전 배포는 아래
+   - **2026-09-23 배포**: 글꼴 직접 제공(5-24) · 예시 글 정리 · Pointer Quest 진행 기간 · 세미나 양식 확장(5-25) · 첫 세미나 기록을 `develop` → `master` 병합 `dc3db99`로 한 번에 배포했다(run 35821441390 성공). 실제 주소에서 홈·세미나 목록·행사 상세·검색 색인·프로젝트 상세 200, 상세의 세션 한눈에 보기·주최·세션 수·북마크 카드·표지 OG를 확인했다. (그 전 배포는 2026-09-22 `81b7ac3`)
    - 2026-09-22~23에 끝낸 것(모두 `dc3db99`로 배포됨): 글꼴 직접 제공(5-24) · 스터디·세미나 예시 글 삭제 + 틀은 `docs/content-templates/`로 · Pointer Quest 진행 기간 · **세미나 양식 확장과 첫 세미나 기록**(5-25). 배포 뒤 **재료 양식 2종**(`seminar-input.md`·`study-input.md`)을 문서로 추가했다(2-6)
    - **다음에 할 일(사용자 승인 순서)**
      1. (끝남) **세미나 양식 확장(5-25)과 첫 세미나 기록** — 구현·작성·병합·배포까지 끝났다(2026-09-23, `dc3db99`)
-     2. **실제 콘텐츠 채우기**(2-6) ← **지금 여기.** 세미나 기록 3개(아이디어 플레이그라운드 · WWDC26 하이라이트 · Apple Korea PR 프라이빗 이벤트)를 썼고 사진 워터마크(2-9)·사진 칸 비율 옵션(5-26)까지 끝냈다. **세 글 모두 사용자 확인을 마쳤다.** 모두 `develop`에 병합했다(`c2ac9e0`·`2d40dcc`). **바로 다음: `develop` → `master` 병합(배포)** — `develop`은 push 완료 — 사용자에게 확인받고 진행한다(맨 위 "새 채팅은 여기부터"). 그 뒤 새 재료가 오면 `docs/content-templates/`의 **재료 양식**(`seminar-input.md` · `study-input.md`)에 맞춰 읽어 글 틀에 채운다. Notion 링크면 **2-7**, 사진 처리는 **2-8**, 워터마크는 **2-9**. **스터디는 아직 글이 하나도 없다**
+     2. **실제 콘텐츠 채우기**(2-6) ← **지금 여기.** 세미나 기록 3개(아이디어 플레이그라운드 · WWDC26 하이라이트 · Apple Korea PR 프라이빗 이벤트)를 썼고 사진 워터마크(2-9)·사진 칸 비율 옵션(5-26)까지 끝냈다. **세 글 모두 사용자 확인을 마쳤다.** 모두 `develop`에 병합하고 2026-09-28 `680fdaa`로 배포했다. **바로 다음: 새 재료를 받는다.** 새 재료가 오면 `docs/content-templates/`의 **재료 양식**(`seminar-input.md` · `study-input.md`)에 맞춰 읽어 글 틀에 채운다. Notion 링크면 **2-7**, 사진 처리는 **2-8**, 워터마크는 **2-9**. **스터디는 아직 글이 하나도 없다**
      3. **배포** — 콘텐츠가 들어가면 `develop` → `master`. 문서만 고쳤을 때는 하지 않는다
      4. **실기기 확인** — Dock 트랙패드 스크롤·하단 hover·동작 줄이기. 사용자가 직접 보고 알려 주기로 했다(320px Dock은 iPhone SE에서 확인 완료)
      5. **개발 과정 설명 세션**(마지막)
@@ -247,12 +255,12 @@
 - [x] Pointer Quest에 진행 기간 흐름 추가(2026-09-23, 커밋 `7c48528`, 배포 `dc3db99`)
 - [x] 세미나 1: 10 Years of Let'Swift(`seminars/10-years-of-letswift/`) + 세미나 양식 확장(2026-09-23, 커밋 `64f02a0`, 배포 `dc3db99`)
 - [x] 세미나·스터디 **재료 양식** 추가(2026-09-23, `d2f5b26`·`769b28a` + 스터디 양식)
-- [x] 세미나 2: 아이디어 플레이그라운드(`seminars/idea-playground-olive-young-n/`, `bdeae62`) · 세미나 3: WWDC26 하이라이트(`seminars/wwdc26-highlights/`, `110ccc4`) — `develop` 병합 `c2ac9e0`(2026-09-24, 배포 전)
-- [x] 세미나 4: Apple Korea PR 프라이빗 이벤트(`seminars/apple-korea-pr-private-event/`, `b9b0039`, `develop` 병합 `2d40dcc`, 2026-09-24, 배포 전)
+- [x] 세미나 2: 아이디어 플레이그라운드(`seminars/idea-playground-olive-young-n/`, `bdeae62`) · 세미나 3: WWDC26 하이라이트(`seminars/wwdc26-highlights/`, `110ccc4`) — `develop` 병합 `c2ac9e0`(2026-09-24), 배포 `680fdaa`(2026-09-28)
+- [x] 세미나 4: Apple Korea PR 프라이빗 이벤트(`seminars/apple-korea-pr-private-event/`, `b9b0039`, `develop` 병합 `2d40dcc`, 2026-09-24, 배포 `680fdaa`)
 - [ ] 다음 프로젝트·스터디 글·세미나는 재료가 오는 대로. **스터디는 아직 글이 하나도 없다**(목록이 빈 상태로 떠 있다)
 
 #### 배포는 이미 되어 있다 (2026-09-21)
-배포를 먼저 하기로 해 사이트가 이미 떠 있다(5-20, 최근 배포 `dc3db99`). 글을 쓰면 `develop`에서 확인 → `develop` → `master` 병합으로 올린다. 실제 주소에서 보면서 실기기 확인(남은 일)도 함께 할 수 있다.
+배포를 먼저 하기로 해 사이트가 이미 떠 있다(5-20, 최근 배포 `680fdaa`). 글을 쓰면 `develop`에서 확인 → `develop` → `master` 병합으로 올린다. 실제 주소에서 보면서 실기기 확인(남은 일)도 함께 할 수 있다.
 
 ### 2-7. Notion에 적어 둔 재료 읽어오기 (2026-09-23)
 사용자가 행사·스터디 기록을 Notion에 남기므로, 그 내용을 그대로 읽어 글을 쓴다.
@@ -376,8 +384,8 @@
 | 파비콘 | `public/favicon.svg`·`favicon.ico`(16·32)·`apple-touch-icon.png`(180) + `<head>` 링크 | `feature/site-name-favicon` | 후보 4개(반짝임·기록장·창·프롬프트) 중 사용자 선택 C, `f6894bb`(2026-09-21) |
 | iCloud 사본 정리 | ` 2` 사본(빈 폴더 9 · `node_modules` 612) 삭제, `npm ci` | — | 원인 확인(2-2 끝), 남은 사본 0개(2026-09-21) |
 | 사진 칸 비율 · 워터마크 | `PhotoPair`·`PhotoSide`·`Photo`에 `aspect`(5-26), 세미나 사진 전체에 `Lia.log` 워터마크(2-9) | `feature/seminar-idea-playground` | 사용자 미리보기 확인, `a7f91be`·`1b2993f`(2026-09-24) |
-| 세미나 2·3 | 아이디어 플레이그라운드 · WWDC26 하이라이트 | `feature/seminar-idea-playground` | 사용자 내용 확인, `develop` 병합 `c2ac9e0`(2026-09-24, 배포 전) |
-| 세미나 4 | Apple Korea PR 프라이빗 이벤트 | `feature/seminar-apple-pr-event` | 사용자 내용 확인, `b9b0039`, `develop` 병합 `2d40dcc`(2026-09-24, 배포 전) |
+| 세미나 2·3 | 아이디어 플레이그라운드 · WWDC26 하이라이트 | `feature/seminar-idea-playground` | 사용자 내용 확인, `develop` 병합 `c2ac9e0`(2026-09-24), 배포 `680fdaa`(2026-09-28) |
+| 세미나 4 | Apple Korea PR 프라이빗 이벤트 | `feature/seminar-apple-pr-event` | 사용자 내용 확인, `b9b0039`, `develop` 병합 `2d40dcc`(2026-09-24), 배포 `680fdaa`(2026-09-28) |
 
 ### 남은 일
 - [x] 모션·✕·문서 커밋 → `develop` 병합 → 브랜치 삭제 (2026-09-14, 사용자 확인)
@@ -432,7 +440,7 @@
 - [ ] (제안) 저장소를 iCloud 동기화 밖으로 옮기기 — ` 2` 사본이 `.git` 안에 생기면 저장소가 깨질 수 있다(2-2 끝)
 - [x] 스터디·세미나 예시 글·임시 이미지 삭제, 틀은 `docs/content-templates/`로(2026-09-23, 병합 `603b658`, 배포 전)
 - [x] **세미나 양식 확장**: 주최 `host`·세션 한눈에 보기·카드의 세션 수(2026-09-23 결정, **5-25**) — `feature/seminar-sessions`로 구현, 배포 `dc3db99`
-- [ ] 다음 배포: `develop` → `master`(세미나 3개 · 워터마크 · 사진 칸 비율이 아직 배포 전이다. 모두 `develop`에 병합했으니 push 후 `master` 병합)
+- [x] 배포: `develop` → `master` 병합 `680fdaa`(2026-09-28, 세미나 3개 · 워터마크 · 사진 칸 비율, run 36424222449 성공)
 - [ ] (선택) GitHub Actions 버전 올리기 — 2026-09-22 배포 로그 안내: `actions/deploy-pages@v4`가 Node 20용(Node 24로 강제 실행), `ubuntu-latest`가 2026-10-19부터 Ubuntu 26. 지금 배포에는 문제없음
 - [ ] **마지막 단계: 개발 과정 설명 세션** — 사이트 완성 뒤 문법·핵심 기능·면접 예상 질문을 사용자에게 설명(2026-09-17 요청, 자세한 내용은 2-1의 4)
 - 선택 과제: `DirectionG.dc.html` 색 기준표의 미니 화면은 "창 본문은 항상 밝게" 시절 모습이다. 다시 쓸 일이 생기면 갱신
@@ -881,6 +889,43 @@
 - **`PhotoPair`는 두 칸이 한 비율을 공유한다.** 두 사진의 원본 비율이 조금이라도 다르면 한쪽이 잘린다 — 프로토타입 2장(0.484 / 0.506)은 **검은 여백을 넣어 둘 다 정확히 800×1600으로 맞췄다**(원본 배경도 검은색이라 이어 붙는다). 비율이 다른 두 장을 나란히 둘 때는 이 방법을 쓴다
 - **표지(`SeminarCover`)는 고치지 않았다.** 높이를 240/360/440px로 고정하는 것이 시안이고 목록 카드·공유 카드와 형태를 맞춰야 한다. 표지는 잘리는 것을 전제로 워터마크 위치를 잡았다(2-9)
 
+### 5-27. 블로그 콘텐츠를 비공개 저장소로 (2026-11-05 결정, 2026-11-06 실행 시작, 2026-12-20 2단계 완료, 2026-12-22 3·4단계 완료)
+계획·후보 비교·단계는 루트 `PLAN.md`가 기준이다. 여기에는 실행하면서 잰 값과 정한 것만 남긴다.
+- **기준 측정(0단계, 2026-11-06, `feature/private-content` = `develop` `f1f959b`와 같은 콘텐츠)**
+  - 로컬 빌드(Node 24.18, `node_modules/.astro`·`dist` 지우고): **3.13초**(이미지 99개 새로 생성) · 캐시가 있을 때 **1.00초**(99개 모두 `reused cache`)
+  - CI(`680fdaa`, run 36424222449): 전체 **84초** = build 작업 31초(`npm ci` 7초 · `npm run build` 5초) + deploy 작업 45초. `dc3db99`(run 35821441390)는 전체 40초, `npm run build` 4초
+  - 크기: `src/content` **3.7MB** · `dist/` **8.2MB**(파일 257개, HTML 9개) · `search-index.json` **35,634바이트**(sha256 `7d9e1ed0…defdb1b`) · 공개 저장소 `.git` **8.4MB**(pack 7.76MiB)
+  - **읽은 것**: 지금은 빌드가 5초라 CI 시간 대부분이 설치·배포 대기다. 3단계의 `.astro/assets` 캐시는 지금 당장은 몇 초밖에 줄이지 못하고, **사진이 쌓였을 때** 효과가 나는 장치다. 콘텐츠 checkout이 하나 늘어 몇 초 늘 수 있다
+  - 2단계 비교 기준: 전환 뒤에도 HTML 9개 · `search-index.json` sha256이 위와 같아야 한다
+- **콘텐츠 저장소(1단계, 2026-11-06 완료)**: **https://github.com/yuminc03/my-homepage-content** (비공개, 기본 브랜치 `master`, 비로그인 접근 404 확인)
+  - 스크래치 폴더에 공개 저장소를 새로 clone해 `git filter-repo --path src/content/ --path src/data/link-previews.json --path-rename src/content/: --path-rename src/data/link-previews.json:link-previews.json`으로 뽑았다(`git-filter-repo` a40bce548d2c, Homebrew로 설치). 콘텐츠를 건드린 커밋 **17개**, 작성자·날짜는 원래 그대로(`yuminc03@gmail.com`)
+  - 뽑은 뒤 `master`와 `develop`이 같은 커밋 **`b35b4d3`**(merge: feature/seminar-apple-pr-event → develop)이 됐다. 사이트의 `develop` → `master` 병합 커밋은 콘텐츠 쪽에서 바뀐 것이 없어 정리됐기 때문이다. 두 브랜치를 모두 push했다
+  - 확인: `master`의 파일 트리가 사이트 `master`의 `src/content`와 블롭 단위로 같고, 루트 `link-previews.json`이 사이트의 `src/data/link-previews.json`과 같은 블롭이다(`link-previews.json`을 바꾼 커밋 2개도 함께 옮겨졌다)
+  - 이 저장소의 히스토리에는 지운 예시 글·워터마크 전 사진·발표자 미공개 수치(옛 `64f02a0`, 여기서는 `77dd9b4`)도 들어 있다. **비공개라 그대로 둔다** — 공개 저장소에서 지우는 것은 6단계다
+  - 참고: GitHub 프로필의 "비공개 기여 보이기"가 켜져 있으면 이 저장소의 커밋 17개도 같은 날짜에 잔디로 더해진다(이름 없이 개수만). 사이트 저장소의 커밋 수는 그대로다
+- **서브모듈로 전환(2단계, 2026-12-20 완료)**: `src/content` = `160000 commit b35b4d3`(콘텐츠 `master`), `.gitmodules` 주소는 `https://github.com/yuminc03/my-homepage-content.git`, `branch` 줄 없음
+  - 검증 방법: 전환 **전에** 같은 환경에서 빌드해 기준을 다시 쟀다(HTML 9개, 파일 257개, sha256 `7d9e1ed0…defdb1b` — 11-06과 같음). 숫자 두 개 대신 `dist/` **모든 파일의 sha256 목록**을 저장해 두고 단계마다 `diff`했다 → 서브모듈 전환 뒤, 캐시 경로 변경 뒤 모두 **257개 전부 같음**(`node_modules/.astro`를 지우고 빌드)
+  - 콘텐츠가 같다는 근거: `projects`·`seminars`·`study` 트리 해시(`6ffb353`·`96ee676`·`d564d0b`)가 전환 전 `HEAD:src/content/*`와 같다. 트리 해시는 그 아래 모든 파일 내용·이름·모드로 계산되므로 같으면 한 바이트도 다르지 않다
+  - `git rm -r`은 무시된 파일(`.DS_Store` 2개)을 남겨 폴더가 비지 않는다 → `git submodule add`가 "이미 있다"로 실패하므로 폴더째 지우고 추가했다
+  - `-b master`를 쓰지 않는 이유: `.gitmodules`에 `branch = master`가 있으면 `git submodule update --remote`가 포인터를 콘텐츠 `master` 최신으로 끌어올린다. 포인터는 9장대로 콘텐츠 커밋 하나씩 손으로 올리므로 뺐다
+  - 링크 카드 캐시: `src/lib/linkPreview.ts` `CACHE_PATH` → `src/content/link-previews.json`, 공개 저장소 `src/data/link-previews.json` 삭제(콘텐츠 쪽과 같은 블롭 `5250e19`). 빌드 뒤 캐시 파일 수정 시각이 clone 시각 그대로 → 새 경로에서 읽었고 다시 가져오지 않았다. 컬렉션 glob은 `projects`·`study`·`seminars` 아래만 보므로 루트의 JSON·`.git` 파일과 겹치지 않는다
+  - (2단계 당시 주의: `actions/checkout`은 서브모듈을 받지 않아 3단계 전 병합은 위험했다 → 3단계에서 해결)
+- **CI(3단계, 2026-12-22 완료)**: `.github/workflows/deploy.yml`
+  - deploy key: 콘텐츠 저장소에 `my-homepage CI (read-only)`(ed25519, id 174110247, **read-only**), 사이트 저장소 secret `CONTENT_DEPLOY_KEY`. `gh`로 등록하고 이 Mac의 개인 키는 바로 지웠다(다시 만드는 순서는 `PLAN.md` 7장 3단계)
+  - 단계: 공개 저장소 checkout → `git ls-tree HEAD src/content`로 포인터 SHA → 콘텐츠를 그 SHA로 checkout(`ssh-key`·`path: src/content`·`fetch-depth: 0`·`persist-credentials: false`) → 포인터 검사 → `npm ci` → `node_modules/.astro/assets` 캐시 복원 → 빌드
+  - 포인터 검사는 `master`에서만 실패로 멈추고 다른 브랜치에서는 경고(9장: 기능 브랜치 포인터는 콘텐츠 `feature`를 가리킬 수 있다). YAML에서 스크립트를 꺼내 세 경우(병합됨·`master`+미병합·기능+미병합)를 로컬에서 돌려 0·1·0(경고)을 확인했다
+  - **계획에 없던 추가**: `deploy` 작업에 `if: github.ref == 'refs/heads/master'` → 기능 브랜치를 `gh workflow run deploy.yml --ref feature/private-content`로 돌려 **병합 전에 실제 러너에서 확인**했다(배포는 skipped). `github-pages` 환경의 배포 브랜치 정책도 `master` 하나다
+  - 실행 결과(모두 성공, 배포 skipped): run 51076126290(콘텐츠 받기) · 51077130140(포인터 검사 통과) · 51078152004(캐시 없음 → 사진 새로 만듦, 빌드 4.08초, 3MB 저장) · 51078284196(캐시 적중 → 99개 `reused cache`, 빌드 1.44초)
+  - **CI 결과물 = 로컬 기준**: 첫 실행과 캐시 실행의 `github-pages` 아티팩트를 내려받아 풀어 보니 파일 257개가 sha256까지 0단계 기준과 같다
+  - 러너는 **ubuntu-26.04**(이미지 20261207.648). 2026-10-19 기본 러너 변경 뒤 첫 실행이었고 문제 없었다(2026-09-28 기록의 걱정은 해소)
+  - 로컬 확인: `assets`만 남기고 `data-store.json`을 지운 빌드도 사진 99개를 모두 캐시에서 다시 쓴다(CI가 복원하는 상태와 같다)
+  - 알아 둘 것: Actions 캐시는 브랜치 범위라 기능 브랜치에서 만든 캐시는 `master`가 쓰지 못한다 → **5단계 첫 `master` 배포는 캐시 없이** 빌드하고 그때 `master` 캐시가 생긴다
+- **권한 없는 clone(4단계, 2026-12-22 완료, 코드 변경 없음)**: scratchpad에 `git clone --branch feature/private-content https://github.com/yuminc03/my-homepage.git`(서브모듈 없이, `73ccabe`)
+  - `git submodule status`가 `-b35b4d3 src/content`(받지 않음), `src/content`는 빈 폴더
+  - `npm ci` → `npm run build` **성공**: `[glob-loader] The base directory … does not exist` 3개와 컬렉션이 비었다는 경고만 나온다. 결과는 4페이지(홈·목록 3개) + `search-index.json` `[]`. 홈은 "아직 남긴 기록이 없습니다", 목록은 "아직 공개한 … 없습니다" 안내 문구로 깨지지 않는다(상세 페이지는 `getStaticPaths`가 비어 만들어지지 않는다). 빌드 뒤에도 `src/content`에 파일이 생기지 않는다(링크 카드 캐시는 쓸 항목이 없어 만들지 않는다)
+  - 인증 없이(`credential.helper=` 비움, 프롬프트 끔) `git submodule update --init` → `could not read Username` 으로 실패, 폴더는 그대로 비어 있다. `https://github.com/yuminc03/my-homepage-content`·API는 비로그인 404
+  - 결론: 공개 저장소를 받은 누구나 사이트 틀을 빌드해 볼 수 있고, 글·사진은 받을 수 없다. `PLAN.md`의 "실패하면 빈 컬렉션 처리"는 필요 없다
+
 ## 6. 저작권 주의선
 - macOS·Xcode의 실제 UI를 복제하지 않는다. Apple 로고, SF Symbols, 신호등 색(빨강·노랑·초록) 창 컨트롤, 실제 메뉴 구조를 쓰지 않는다
 - 자체 팔레트와 직접 그린 SVG 아이콘을 쓴다. 창 컨트롤 점은 라일락 2개 + 민트 1개(장식이며 기능 없음). 닫기는 별도 ✕ 버튼으로 둔다
@@ -1074,7 +1119,30 @@
 - 인터랙션은 `onClick="{{handler}}"`, 조건 표시는 `<sc-if value="{{bool}}">`, 상태 스타일은 `data-*="{{값}}"` + CSS 선택자로 만든다(`class`에 값 끼워 넣기는 쓰지 않았다)
 
 ## 12. 브랜치·커밋 기록
-- 로컬 브랜치: `master`, **`develop`(현재)**. 기능 브랜치는 없다. 원격(`origin`, `https://github.com/yuminc03/my-homepage.git`, **2026-09-21부터 공개 저장소**): `master` `dc3db99`(2026-09-23 배포, 로컬과 같음), `develop`(2026-09-24 push, 로컬과 같음). **`master`에 push하면 GitHub Actions가 배포한다**(5-20)
+- 로컬 브랜치: `master`, **`develop`(현재)**. 기능 브랜치는 없다. 원격(`origin`, `https://github.com/yuminc03/my-homepage.git`, **2026-09-21부터 공개 저장소**): `master` `680fdaa`(2026-09-28 배포, 로컬과 같음), `develop`(2026-09-24 push, 로컬과 같음). **`master`에 push하면 GitHub Actions가 배포한다**(5-20)
+- `feature/content-migration-plan`(2026-11-04, `develop` `f1f959b`에서 분기, **로컬에만 있음 — push·`develop` 병합 안 함**, 사용자 지시). 문서만 바꿔 빌드 영향 없음
+  - `ea4d118` docs: 블로그 콘텐츠를 비공개 저장소로 옮기는 계획(PLAN.md) 작성
+  - `866e276` docs: PROGRESS에 콘텐츠 이전 계획 위치와 대기 중인 결정 기록
+  - `cf0e52c` docs: 콘텐츠 이전 계획의 결정 3가지와 빈 커밋 메시지 규칙 확정(PLAN.md)
+  - `a530337` docs: PROGRESS에 콘텐츠 이전 결정 확정과 다음 실행 단계 기록
+  - `acfb8cc` docs: 새 채팅 시작점을 콘텐츠 이전 계획(PLAN.md) 실행으로 갱신
+- `feature/private-content`(2026-11-06, `feature/content-migration-plan` `acfb8cc`에서 분기, **2026-11-06 `origin`에 push**, `develop` 병합 안 함). `PLAN.md` 7장 실행 브랜치
+  - `3ac1b80` docs: 콘텐츠 이전 계획에 실행 전 점검 결과와 0·1단계 완료 반영(PLAN.md)
+  - `b5a1518` docs: 콘텐츠 이전 0·1단계 결과(기준 측정·비공개 저장소) 기록
+  - (2026-12-20, 2단계 — 커밋마다 그 상태로 빌드해 `dist/` 257개 해시 동일 확인, 2026-12-20 `origin`에 push)
+  - `c3e4a2f` build: src/content를 비공개 콘텐츠 저장소 서브모듈로 전환(`.gitmodules` + gitlink `b35b4d3`)
+  - `374daee` refactor: 링크 카드 캐시를 콘텐츠 서브모듈의 link-previews.json으로 옮김(`src/lib/linkPreview.ts`, `src/data/link-previews.json` 삭제)
+  - `acb13db` docs: 링크 카드 캐시 경로 안내를 콘텐츠 서브모듈 기준으로 고침(`CLAUDE.md` 북마크 카드 줄 · `docs/content-templates/README.md`)
+  - `9acbefb` docs: 콘텐츠 이전 2단계(서브모듈 전환) 결과 기록(`PLAN.md`·`PROGRESS.md`·`CLAUDE.md` 현재 상태)
+  - `ccdcab5` docs: 2단계 push와 3단계 시작 대기 상태 기록
+  - (2026-12-22, 3단계 — 커밋마다 push 후 기능 브랜치에서 워크플로를 수동 실행해 확인)
+  - `45dea58` ci: master가 아닌 브랜치의 수동 실행은 빌드만 하고 배포하지 않음
+  - `db46893` ci: 비공개 콘텐츠 서브모듈을 읽기 전용 deploy key로 받아 빌드
+  - `4d6492f` ci: 콘텐츠 포인터가 콘텐츠 master에 없으면 배포를 멈춤
+  - `9bd54e6` ci: 변환한 사진(node_modules/.astro/assets)을 실행 사이에 캐시
+  - `73ccabe` docs: 콘텐츠 이전 3단계(CI) 결과 기록
+  - docs: 콘텐츠 이전 4단계(권한 없는 clone 빌드) 결과 기록(이 커밋, 4단계는 코드 변경 없음)
+- 콘텐츠 저장소 `yuminc03/my-homepage-content`(비공개, 2026-11-06 생성): `master` = `develop` = `b35b4d3`(커밋 17개, 공개 저장소에서 뽑은 기록)
 - `feature/seminar-apple-pr-event`(2026-09-24, `develop` `c2ac9e0`에서 분기, **`develop` 병합 `2d40dcc`로 완료, 브랜치 삭제, `develop` push**). 커밋 직전에 `npm run build`
   - `b9b0039` content: Apple Korea PR 프라이빗 이벤트 세미나 기록 추가
   - `9edacc6` docs: 세미나 기록 4개 완성과 다음 병합·배포 순서 정리
@@ -1106,6 +1174,7 @@
 - `feature/self-host-font`(2026-09-22~23, `develop` `290720a`에서 분기, **`develop` 병합으로 완료, 브랜치 삭제·push**, 배포는 다음 콘텐츠와 함께). 각 커밋 직전에 `npm run build`
   - `142349f` feat: Noto Sans KR 가변 글꼴을 Google Fonts 대신 사이트에서 직접 제공
   - (이 문서 갱신) docs: 글꼴 직접 제공 결정과 측정 결과, iPhone SE Dock 확인 기록
+- **`develop` → `master` 병합 `680fdaa`**(2026-09-28, 다섯 번째 배포, run 36424222449 성공): 세미나 3개(`c2ac9e0`·`2d40dcc`) · 사진 워터마크 · 사진 칸 비율(5-26)을 함께 올림. 그 전 `dc3db99`(2026-09-23)는 글꼴·예시 글 정리·세미나 양식 확장·첫 세미나 기록
 - **`develop` → `master` 병합 `81b7ac3`**(2026-09-22, 세 번째 배포, run 35736175779 성공): Pointer Quest(`6354a23`)·README(`5b8237c`)·북마크 카드(`56027aa`)·OG 태그(`15cff8f`)를 함께 올림
 - `feature/og-meta`(2026-09-22, `develop` `56027aa`에서 분기, **`develop` 병합 `15cff8f`로 완료, 브랜치 삭제·push**). 각 커밋 직전에 `npm run build`
   - `1ac0f65` feat: 사이트 대표 이미지(OG 이미지)와 원본 HTML 추가

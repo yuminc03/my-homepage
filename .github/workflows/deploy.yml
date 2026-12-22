@@ -1,6 +1,6 @@
 # GitHub Pages 자동 배포
 # - Git Flow에 맞춰 master(= 공개된 상태)에 올라갈 때만 배포한다. develop은 배포하지 않는다
-# - 손으로도 돌릴 수 있게 workflow_dispatch를 둔다(설정을 바꾸고 다시 올리고 싶을 때)
+# - 손으로도 돌릴 수 있게 workflow_dispatch를 둔다(설정을 바꾸고 다시 올리고 싶을 때). master가 아닌 브랜치에서 돌리면 빌드만 한다
 # - Node 버전은 .nvmrc 한 곳에서만 정한다(node-version-file). 여기에 숫자를 적으면 두 곳이 어긋난다
 # - 저장소 Settings → Pages → Source를 "GitHub Actions"로 두어야 동작한다(브랜치 배포 방식이 아니다)
 name: Deploy to GitHub Pages
@@ -27,6 +27,44 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # src/content는 비공개 저장소 my-homepage-content의 서브모듈이다(PLAN.md). 위 checkout은 서브모듈을 받지 않고,
+      # 기본 토큰은 이 저장소만 읽을 수 있다 → 포인터(gitlink) SHA를 읽어 그 커밋을 읽기 전용 deploy key로 따로 받는다
+      # (ssh-key를 위 checkout에 주면 이 저장소를 받을 때도 그 키를 써서 실패한다. 그래서 checkout을 둘로 나눈다)
+      - name: 콘텐츠 포인터 읽기
+        id: content
+        run: |
+          sha=$(git ls-tree HEAD src/content | awk '$2 == "commit" { print $3 }')
+          test -n "$sha" || { echo "::error::src/content 서브모듈 포인터를 찾지 못했습니다"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: 콘텐츠 받기
+        uses: actions/checkout@v4
+        with:
+          repository: yuminc03/my-homepage-content
+          ref: ${{ steps.content.outputs.sha }}
+          ssh-key: ${{ secrets.CONTENT_DEPLOY_KEY }}
+          path: src/content
+          # 받은 뒤에는 키를 쓸 일이 없으므로 저장소 설정에 남기지 않는다
+          persist-credentials: false
+          # 아래 포인터 검사에 콘텐츠 master가 필요해 모든 브랜치 기록을 받는다(글 텍스트와 1600px 사진뿐이라 작다)
+          fetch-depth: 0
+
+      # 포인터가 콘텐츠 master에 병합된 커밋인지 확인한다(PLAN.md 9장: 콘텐츠도 feature → develop → master)
+      # 콘텐츠 저장소에서 병합(검토)이 끝나지 않은 글이 사이트로 나가는 것을 막는다. 배포하는 master에서만 멈추고,
+      # 다른 브랜치(포인터가 콘텐츠 feature 커밋을 가리킬 수 있다)에서는 경고만 남겨 빌드 확인은 계속한다
+      - name: 콘텐츠 포인터가 콘텐츠 master에 있는지 확인
+        env:
+          SHA: ${{ steps.content.outputs.sha }}
+        run: |
+          if git -C src/content merge-base --is-ancestor "$SHA" origin/master; then
+            echo "콘텐츠 포인터 $SHA 는 my-homepage-content master에 있습니다"
+          elif [ "$GITHUB_REF" = "refs/heads/master" ]; then
+            echo "::error::콘텐츠 포인터 $SHA 가 my-homepage-content master에 없습니다. 콘텐츠 저장소를 develop → master로 병합한 뒤 포인터를 맞추세요(PLAN.md 9장)"
+            exit 1
+          else
+            echo "::warning::콘텐츠 포인터 $SHA 가 아직 my-homepage-content master에 없습니다($GITHUB_REF, 배포하지 않으므로 계속)"
+          fi
+
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -35,6 +73,17 @@ jobs:
       # package-lock.json 그대로 설치한다(npm install과 달리 잠금 파일을 고치지 않는다)
       - run: npm ci
 
+      # 빌드 시간 대부분은 사진 변환(sharp)이라, Astro가 변환 결과를 두는 node_modules/.astro/assets만 캐시한다
+      # - npm ci가 node_modules를 지우므로 반드시 그 뒤에 복원한다
+      # - 같은 폴더의 data-store.json은 넣지 않는다: 지운 글의 사진을 계속 찾아 ImageNotFound로 빌드가 실패한 적이 있다(2026-09-23)
+      # - 키에 커밋 SHA를 넣어 실행마다 최신 상태를 새로 저장하고, 복원은 같은 잠금 파일의 가장 최근 캐시에서 한다(바뀐 사진만 다시 만든다)
+      - name: 변환한 사진 캐시
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.astro/assets
+          key: astro-assets-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: astro-assets-${{ hashFiles('package-lock.json') }}-
+
       - run: npm run build
 
       # astro.config.mjs의 base가 '/my-homepage'라 프로젝트 사이트 주소에 그대로 맞는다
@@ -42,7 +91,10 @@ jobs:
         with:
           path: dist
 
+  # 배포는 master에서만 한다. 다른 브랜치에서 손으로 돌리면(gh workflow run --ref <브랜치>) 빌드까지만 확인하고 끝난다
+  # (github-pages 환경도 master만 허용하므로, 이 조건이 없으면 배포 단계가 실패로 남는다)
   deploy:
+    if: github.ref == 'refs/heads/master'
     needs: build
     runs-on: ubuntu-latest
     environment:
