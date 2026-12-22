@@ -27,6 +27,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # src/content는 비공개 저장소 my-homepage-content의 서브모듈이다(PLAN.md). 위 checkout은 서브모듈을 받지 않고,
+      # 기본 토큰은 이 저장소만 읽을 수 있다 → 포인터(gitlink) SHA를 읽어 그 커밋을 읽기 전용 deploy key로 따로 받는다
+      # (ssh-key를 위 checkout에 주면 이 저장소를 받을 때도 그 키를 써서 실패한다. 그래서 checkout을 둘로 나눈다)
+      - name: 콘텐츠 포인터 읽기
+        id: content
+        run: |
+          sha=$(git ls-tree HEAD src/content | awk '$2 == "commit" { print $3 }')
+          test -n "$sha" || { echo "::error::src/content 서브모듈 포인터를 찾지 못했습니다"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: 콘텐츠 받기
+        uses: actions/checkout@v4
+        with:
+          repository: yuminc03/my-homepage-content
+          ref: ${{ steps.content.outputs.sha }}
+          ssh-key: ${{ secrets.CONTENT_DEPLOY_KEY }}
+          path: src/content
+          # 받은 뒤에는 키를 쓸 일이 없으므로 저장소 설정에 남기지 않는다
+          persist-credentials: false
+
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
