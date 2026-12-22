@@ -1,5 +1,5 @@
 # 블로그 콘텐츠 이전 계획
-- 작성 2026-11-04 · 결정 확정 2026-11-05 · 실행 전 점검 반영 2026-11-06 · 상태: **실행 중 — 0·1단계 완료(2026-11-06), 2단계 완료(2026-12-20), 3·4·5단계 완료(2026-12-22, 배포 `master` `90672ed`), 다음은 6단계 공개 히스토리 정리**(결과는 `PROGRESS.md` 5-27)
+- 작성 2026-11-04 · 결정 확정 2026-11-05 · 실행 전 점검 반영 2026-11-06 · 상태: **실행 중 — 0·1단계 완료(2026-11-06), 2단계 완료(2026-12-20), 3·4·5단계 완료(2026-12-22, 배포 `master` `90672ed`), 다음은 6단계 공개 히스토리 정리(2026-12-22 강제 push 뒤 남는 기록·Support 요청·서명 영향 보강)**(결과는 `PROGRESS.md` 5-27)
 - 실행 브랜치: `feature/private-content`(`feature/content-migration-plan`에서 분기, 2026-11-06)
 
 ## 1. 왜 옮기는가
@@ -89,6 +89,8 @@
 6. **공개 히스토리에서 콘텐츠 지우기**(2026-11-05 하기로 결정)
    - 지우는 이유: 공개 히스토리에 **발표자 미공개 분석 수치**(`64f02a0`에 있었고 `3f569bc`에서 본문에서만 뺐다), 워터마크 전 Let'Swift 사진(`64f02a0`), 지운 예시 글이 남아 있다
    - 실행 전에 백업: `git clone --mirror`로 로컬 백업을 만든다. 결과가 이상하면 이것을 다시 강제 push해 되돌린다
+     - 백업은 **iCloud 동기화 밖**(`~/Documents` 아래가 아닌 곳, 예: `~/my-homepage-backup-<날짜>.git`)에 둔다. scratchpad는 재부팅·정리 때 사라지고, `~/Documents`는 ` 2` 사본이 생긴다. Support 처리가 끝나고 문제가 없음을 확인하면 지운다(옛 원본이 들어 있다)
+   - **실행 전 점검(2026-12-22 확인)**: 원격 참조는 `refs/heads/master`·`develop`뿐이고 **PR 0개**(`refs/pull/*`가 있으면 사용자가 지울 수 없어 옛 커밋이 붙잡힌다), 포크 0개, 브랜치 보호·룰셋 없음(강제 push가 막히지 않는다). 실행하는 날 다시 본다: `git ls-remote origin` · `gh pr list --state all` · `gh api repos/yuminc03/my-homepage/branches/master/protection`
    - 명령: `git filter-repo --prune-empty never --prune-degenerate never --commit-callback <아래 두 규칙>`
    - **서브모듈 포인터는 남긴다**(2026-11-06 점검에서 찾은 문제): `--invert-paths --path src/content`를 쓰면 2단계 뒤 커밋의 **포인터(gitlink, 모드 `160000`)도 같은 경로라 함께 지워진다.** 그러면 정리된 `master`에는 콘텐츠도 포인터도 없고, `master` 강제 push가 배포를 돌려 **빈 사이트가 배포된다.** 그래서 경로 필터 대신 `commit-callback`에서 직접 고른다
      ```python
@@ -119,10 +121,22 @@
      - 어떤 커밋에도 콘텐츠 파일이 없다: `git rev-list --all --objects | grep ' src/content/'`와 `git log --all --format=%h -- src/data/link-previews.json`이 빈 출력(`src/content` 자체는 포인터 커밋에 나오므로 `git log -- src/content`로는 보지 않는다)
      - **포인터가 살아 있다**: `git ls-tree master src/content`가 `160000 commit <SHA>` 한 줄이고, 정리 전과 SHA가 같다. 복사본에서 `npm run build`가 정리 전과 같은 페이지 수로 끝난다
      - 빈 커밋 판정은 위 규칙으로 `file_changes`를 거른 **뒤** 같은 callback 안에서 한다(거른 결과가 비고 부모가 하나 이하). 메시지 정리를 따로 돌릴 필요가 없다
-   - 그 뒤 `master`·`develop`을 강제 push한다. 잔디 반영은 최대 하루쯤 걸릴 수 있다
-   - 해시가 바뀐다(209개 중 152개). PROGRESS·CLAUDE.md의 해시 표기(약 415곳)는 `.git/filter-repo/commit-map`의 대응표로 스크립트를 돌려 한 번에 바꾼다
-   - 포크가 0개라 다른 사본은 없다. 해시로 직접 열리는 캐시는 GitHub Support의 민감 정보 삭제 요청으로 지운다
+   - **실제로 push할 clone에서 돌린 `git filter-repo`의 화면 출력을 파일로 남긴다**(`… 2>&1 | tee filter-repo.log`). Support 요청에 출력의 `NOTE: First Changed Commit(s)` 줄이 필요하다. 그 바로 뒤에 `NOTE: There were LFS Objects Orphaned` 줄이 나오면 그것도 함께 낸다(이 저장소는 LFS를 쓰지 않아 나오지 않을 것이다). `.git/filter-repo/`(`commit-map`·`ref-map`·`changed-refs`)도 함께 보관한다
    - 되돌리기 어려운 작업이라, 결정은 받았어도 **강제 push 직전에 복사본 검증 결과를 보여 주고 한 번 더 확인받는다**
+   - 그 뒤 `master`·`develop`을 강제 push한다. 잔디 반영은 최대 하루쯤 걸릴 수 있다
+   - **해시는 모든 커밋이 바뀐다**(2026-12-22 확인 — 처음 예상한 "209개 중 152개"가 아니다). 저장소를 만들 때 GitHub가 만든 첫 커밋 `Initial commit`(`d9363c7`)만 GitHub 서명이 있는데, filter-repo는 바꿀 것이 없는 커밋도 서명을 지워 다시 쓴다(복사본에서 아무것도 하지 않는 `--commit-callback 'pass'`로 돌려도 `d9363c7` → `28dc2bc`, 서명 0개). 첫 커밋 해시가 바뀌면 그 뒤 모든 커밋의 해시가 연쇄로 바뀐다(11장). 잃는 것은 첫 커밋의 Verified 표시뿐이고, 작성자·날짜·내용·잔디는 그대로다
+     - PROGRESS·CLAUDE.md·PLAN의 해시 표기는 `.git/filter-repo/commit-map`의 대응표로 스크립트를 돌려 한 번에 바꾼다(전부 바뀌므로 대응표에 없는 해시가 남으면 오타다)
+   - **강제 push로 사라지지 않는 것**(2026-12-22 확인)
+     - **저장소 Activity(push 기록)**: 2026-09-10부터 push·브랜치 생성/삭제 57건이 있고 각 기록에 옛 커밋 해시가 적혀 있다. 사용자가 지울 수 없고, 강제 push는 기록이 하나 더 생길 뿐이다. 옛 해시를 누르면 옛 커밋으로 갈 수 있으므로 **Support 처리 전까지는 옛 내용으로 가는 길**이 된다(GitHub 문서는 Activity를 언급하지 않는다 → 처리 뒤 직접 확인한다)
+     - **옛 커밋 자체**: GitHub 문서 "Removing sensitive data from a repository" — 강제 push 뒤에도 해시를 아는 사람은 GitHub의 캐시된 화면으로 옛 커밋을 볼 수 있다. 지우는 것은 **GitHub Support 요청**뿐이다
+     - Actions 실행 기록(옛 해시·커밋 제목만, 원본 없음)과 Pages 배포 기록은 남는다. 그대로 둔다(지우려면 `gh run delete`). 빌드 결과물(아티팩트)은 공개 사이트와 같은 내용이고 짧게 보관된 뒤 만료된다
+   - **GitHub Support 요청**(강제 push 직후): https://support.github.com 에서 민감 정보 삭제(cached views·dereferenced commits)를 요청한다. 문서가 요구하는 정보
+     - 저장소: `yuminc03/my-homepage`
+     - 영향받는 PR 수: `grep -c '^refs/pull/.*/head$' .git/filter-repo/changed-refs`(지금 0)
+     - filter-repo 출력의 First Changed Commit(s)(위에서 남긴 로그)
+     - 지우는 이유와 데이터의 **종류만**: 공개하지 않기로 한 발표 분석 수치와 워터마크 전 사진 등 블로그 원본. **수치·문장 같은 실제 값과 커밋 내용은 적지 않는다**(문서 지시)
+   - **강제 push 뒤 이 Mac의 작업 저장소를 맞춘다**: 옛 히스토리가 남은 저장소에서 `git pull`(병합) 뒤 push하면 옛 커밋이 다시 올라간다(문서 경고) → 병합하지 않고 `git fetch origin` → `git checkout develop` → `git reset --hard origin/develop` → `git branch -f master origin/master`. 옛 브랜치가 생기면 병합이 아니라 rebase한다. 로컬 `master`가 `680fdaa`에 머물러 있으니 특히 그대로 push하지 않는다
+   - **Support 처리 뒤 확인**(비로그인): 옛 커밋 raw 주소(예: `680fdaa`의 세미나 글)와 Activity 기록의 옛 해시 링크가 404인지, `64f02a0` 커밋 화면이 열리지 않는지. 확인되면 백업 미러를 지운다
 7. **문서** — CLAUDE.md(콘텐츠 경로·clone 방법·글 쓰는 흐름), `docs/content-templates/README.md`(새 글은 서브모듈 안에), PROGRESS 5장에 결정 기록
 
 ## 8. 확정한 결정(2026-11-05)
@@ -151,4 +165,5 @@
 - 서브모듈은 파일을 담지 않고 **다른 저장소의 커밋 SHA 하나(gitlink, 모드 160000)** 만 트리에 기록한다. 그래서 공개 저장소에 콘텐츠 내용이 한 글자도 들어가지 않는다
 - 히스토리를 지우면 해시가 모두 바뀌는 이유: 커밋 해시는 트리·부모 커밋 해시를 포함해 계산되는 Merkle 구조라, 과거 트리 하나가 바뀌면 그 뒤 모든 커밋의 해시가 연쇄로 바뀐다
 - deploy key vs PAT: 최소 권한 원칙 — 필요한 저장소 하나에 읽기만 주는 자격 증명이 새어도 피해가 가장 작다
+- 강제 push가 지우지 못하는 이유: push는 브랜치라는 **이름표(참조)를 다른 커밋으로 옮길 뿐**이고, 원래 커밋 객체는 서버에 그대로 남는다. 어느 참조에서도 닿지 않는 객체는 서버가 나중에 청소(GC)할 때 사라지는데, GitHub는 그 시점을 사용자가 정할 수 없어 Support 요청이 필요하다. push 기록(Activity)은 객체가 아니라 "언제 어떤 참조가 무엇에서 무엇으로 바뀌었나"의 기록이라 히스토리를 다시 써도 남는다
 - 잔디가 해시와 무관한 이유: 기여 그래프는 기본 브랜치에 있는 커밋을 **작성자 이메일과 작성 날짜**로 센다. 해시는 커밋을 가리키는 이름일 뿐이라, 이름이 바뀌어도 커밋 수와 날짜가 같으면 그래프는 같다
