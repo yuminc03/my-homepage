@@ -73,6 +73,17 @@ jobs:
       # package-lock.json 그대로 설치한다(npm install과 달리 잠금 파일을 고치지 않는다)
       - run: npm ci
 
+      # 빌드 시간 대부분은 사진 변환(sharp)이라, Astro가 변환 결과를 두는 node_modules/.astro/assets만 캐시한다
+      # - npm ci가 node_modules를 지우므로 반드시 그 뒤에 복원한다
+      # - 같은 폴더의 data-store.json은 넣지 않는다: 지운 글의 사진을 계속 찾아 ImageNotFound로 빌드가 실패한 적이 있다(2026-09-23)
+      # - 키에 커밋 SHA를 넣어 실행마다 최신 상태를 새로 저장하고, 복원은 같은 잠금 파일의 가장 최근 캐시에서 한다(바뀐 사진만 다시 만든다)
+      - name: 변환한 사진 캐시
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.astro/assets
+          key: astro-assets-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: astro-assets-${{ hashFiles('package-lock.json') }}-
+
       - run: npm run build
 
       # astro.config.mjs의 base가 '/my-homepage'라 프로젝트 사이트 주소에 그대로 맞는다
