@@ -46,6 +46,24 @@ jobs:
           path: src/content
           # 받은 뒤에는 키를 쓸 일이 없으므로 저장소 설정에 남기지 않는다
           persist-credentials: false
+          # 아래 포인터 검사에 콘텐츠 master가 필요해 모든 브랜치 기록을 받는다(글 텍스트와 1600px 사진뿐이라 작다)
+          fetch-depth: 0
+
+      # 포인터가 콘텐츠 master에 병합된 커밋인지 확인한다(PLAN.md 9장: 콘텐츠도 feature → develop → master)
+      # 콘텐츠 저장소에서 병합(검토)이 끝나지 않은 글이 사이트로 나가는 것을 막는다. 배포하는 master에서만 멈추고,
+      # 다른 브랜치(포인터가 콘텐츠 feature 커밋을 가리킬 수 있다)에서는 경고만 남겨 빌드 확인은 계속한다
+      - name: 콘텐츠 포인터가 콘텐츠 master에 있는지 확인
+        env:
+          SHA: ${{ steps.content.outputs.sha }}
+        run: |
+          if git -C src/content merge-base --is-ancestor "$SHA" origin/master; then
+            echo "콘텐츠 포인터 $SHA 는 my-homepage-content master에 있습니다"
+          elif [ "$GITHUB_REF" = "refs/heads/master" ]; then
+            echo "::error::콘텐츠 포인터 $SHA 가 my-homepage-content master에 없습니다. 콘텐츠 저장소를 develop → master로 병합한 뒤 포인터를 맞추세요(PLAN.md 9장)"
+            exit 1
+          else
+            echo "::warning::콘텐츠 포인터 $SHA 가 아직 my-homepage-content master에 없습니다($GITHUB_REF, 배포하지 않으므로 계속)"
+          fi
 
       - uses: actions/setup-node@v4
         with:
