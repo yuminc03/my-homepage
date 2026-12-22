@@ -1,6 +1,6 @@
 # GitHub Pages 자동 배포
 # - Git Flow에 맞춰 master(= 공개된 상태)에 올라갈 때만 배포한다. develop은 배포하지 않는다
-# - 손으로도 돌릴 수 있게 workflow_dispatch를 둔다(설정을 바꾸고 다시 올리고 싶을 때)
+# - 손으로도 돌릴 수 있게 workflow_dispatch를 둔다(설정을 바꾸고 다시 올리고 싶을 때). master가 아닌 브랜치에서 돌리면 빌드만 한다
 # - Node 버전은 .nvmrc 한 곳에서만 정한다(node-version-file). 여기에 숫자를 적으면 두 곳이 어긋난다
 # - 저장소 Settings → Pages → Source를 "GitHub Actions"로 두어야 동작한다(브랜치 배포 방식이 아니다)
 name: Deploy to GitHub Pages
@@ -42,7 +42,10 @@ jobs:
         with:
           path: dist
 
+  # 배포는 master에서만 한다. 다른 브랜치에서 손으로 돌리면(gh workflow run --ref <브랜치>) 빌드까지만 확인하고 끝난다
+  # (github-pages 환경도 master만 허용하므로, 이 조건이 없으면 배포 단계가 실패로 남는다)
   deploy:
+    if: github.ref == 'refs/heads/master'
     needs: build
     runs-on: ubuntu-latest
     environment:
