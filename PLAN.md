@@ -1,5 +1,5 @@
 # 블로그 콘텐츠 이전 계획
-- 작성 2026-11-04 · 결정 확정 2026-11-05 · 실행 전 점검 반영 2026-11-06 · 상태: **실행 중 — 0·1단계 완료(2026-11-06), 2단계 완료(2026-12-20), 3단계는 사용자 지시로 시작 대기**(결과는 `PROGRESS.md` 5-27)
+- 작성 2026-11-04 · 결정 확정 2026-11-05 · 실행 전 점검 반영 2026-11-06 · 상태: **실행 중 — 0·1단계 완료(2026-11-06), 2단계 완료(2026-12-20), 3단계 완료(2026-12-22), 다음은 4단계**(결과는 `PROGRESS.md` 5-27)
 - 실행 브랜치: `feature/private-content`(`feature/content-migration-plan`에서 분기, 2026-11-06)
 
 ## 1. 왜 옮기는가
@@ -78,8 +78,11 @@
    - 주소는 **HTTPS**다(2026-11-06 점검): 이 Mac의 SSH 키는 GitHub에 등록되어 있지 않고(`ssh -T git@github.com` → `Permission denied`), git은 `gh`의 HTTPS 인증을 쓴다. CI는 `.gitmodules` 주소가 아니라 deploy key로 따로 받으므로(3단계) 영향이 없다
    - `src/lib/linkPreview.ts`의 `CACHE_PATH`를 `src/content/link-previews.json`으로(컬렉션 glob은 `.md(x)`만 잡아 JSON과 겹치지 않는다). 공개 저장소의 `src/data/link-previews.json`은 지운다(콘텐츠 저장소 것과 같은 블롭)
    - `npm run build` 결과가 전환 전과 같은지(페이지 수·`search-index.json`) 비교
-3. **CI** — deploy key 등록·secret 추가, `deploy.yml`에 두 번째 checkout과 `node_modules/.astro/assets` 캐시
+3. **CI** — deploy key 등록·secret 추가, `deploy.yml`에 두 번째 checkout과 `node_modules/.astro/assets` 캐시 — **완료(2026-12-22, 기능 브랜치에서 수동 실행 4회로 확인, 결과는 `PROGRESS.md` 5-27)**
+   - deploy key·secret은 `gh`(`repo` 권한)로 등록했다: `ssh-keygen -t ed25519 -N ""` → `gh repo deploy-key add <공개 키> -R yuminc03/my-homepage-content`(기본이 읽기 전용) → `gh secret set CONTENT_DEPLOY_KEY -R yuminc03/my-homepage < <개인 키>` → 개인 키 삭제. 키를 바꿀 때도 같은 순서
+   - **추가한 것**: `deploy` 작업에 `if: github.ref == 'refs/heads/master'`. 기능 브랜치에서 `gh workflow run deploy.yml --ref <브랜치>`로 돌리면 빌드까지만 하고 배포는 건너뛴다 → 병합 전에 CI를 실제 러너에서 시험할 수 있다(`github-pages` 환경도 `master`만 허용한다)
    - **포인터 검사 단계**: 콘텐츠를 받은 뒤 `git -C src/content merge-base --is-ancestor <포인터 SHA> origin/master`가 실패하면 배포를 멈춘다. 콘텐츠 저장소 `master`에 병합되지 않은 글이 사이트에 나가는 것을 막는다
+     - 멈추는 것은 `master`에서만이고 다른 브랜치에서는 경고만 남긴다(9장대로 기능 브랜치의 포인터는 콘텐츠 `feature` 커밋을 가리킬 수 있다). 검사에 `origin/master`가 필요해 콘텐츠는 `fetch-depth: 0`으로 받는다
 4. **권한 없는 clone 확인** — 서브모듈 없이 받은 상태에서 `npm run build`가 실패하지 않는지. 실패하면 빈 컬렉션 처리를 넣는다
 5. **배포** — `develop` → `master`, 실제 주소에서 목록·상세·사진·검색·북마크 카드 확인. github.com에서 `src/content`가 열리지 않는지 확인
 6. **공개 히스토리에서 콘텐츠 지우기**(2026-11-05 하기로 결정)
