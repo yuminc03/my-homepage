@@ -67,6 +67,13 @@ npm run dev
 
 개발 서버는 `http://localhost:4321/my-homepage/`에서 열립니다. GitHub Pages 하위 경로에 배포하므로 주소에 `/my-homepage/`가 붙습니다.
 
+글과 사진은 이 저장소에 없습니다. 비공개 저장소에 따로 두고 `src/content` 자리에 서브모듈로만 연결했습니다([글 쓰기](#글-쓰기)). 그래서 위처럼 받으면 `src/content`가 빈 폴더로 남습니다. 그래도 빌드는 되고, 목록에는 "아직 공개한 … 없습니다"라는 안내가 나옵니다. 콘텐츠 저장소 권한이 있으면 아래 명령으로 글까지 받습니다.
+
+```bash
+git submodule update --init           # 이미 받은 저장소에서
+git clone --recurse-submodules https://github.com/yuminc03/my-homepage.git   # 처음부터
+```
+
 | 명령 | 하는 일 |
 |---|---|
 | `npm run dev` | 개발 서버 |
@@ -74,16 +81,20 @@ npm run dev
 | `npm run preview` | 빌드 결과 미리보기 |
 
 ## 글 쓰기
-글 하나가 파일(또는 폴더) 하나입니다. `src/content/` 아래에 컬렉션별로 둡니다.
+글·사진 원본은 비공개 저장소 `my-homepage-content`에 있고, 이 저장소에는 `src/content` 자리에 **서브모듈**로 붙어 있습니다. 서브모듈은 파일을 담지 않고 "어느 커밋의 글로 빌드할지" 커밋 SHA 하나만 기록합니다. 그래서 이 저장소에서는 사이트 코드만 볼 수 있고, 글은 [사이트](https://yuminc03.github.io/my-homepage/)에서 읽습니다.
+
+글 하나가 파일(또는 폴더) 하나입니다. 콘텐츠 저장소 안에 컬렉션별로 둡니다.
 
 ```
-src/content/
+src/content/                    # = 콘텐츠 저장소(서브모듈)
 ├── projects/<이름>/index.md    # 사진을 옆에 두는 폴더형
 ├── study/<이름>.md
-└── seminars/<이름>/index.mdx   # 본문에 사진 컴포넌트(<Photo> 등)를 쓰는 MDX
+├── seminars/<이름>/index.mdx   # 본문에 사진 컴포넌트(<Photo> 등)를 쓰는 MDX
+└── link-previews.json          # 북마크 카드 캐시
 ```
 
 - [docs/content-templates/](docs/content-templates/)의 틀을 복사해 이름을 바꾸고 내용을 채웁니다. 폴더(파일) 이름이 곧 주소입니다
+- 글은 콘텐츠 저장소에 커밋하고, 이 저장소에는 `src/content` 포인터를 그 커밋으로 올리는 커밋을 합니다. 순서는 [docs/content-templates/README.md](docs/content-templates/README.md)
 - 주소만 한 문단으로 쓰면 링크 미리보기 카드(북마크 카드)로 바뀝니다
 - `draft: true`인 글은 목록·상세·검색에서 빠집니다
 - 필드가 빠지거나 형식이 틀리면 빌드가 어떤 필드가 왜 틀렸는지 알려 주며 실패합니다. 스키마는 [src/content.config.ts](src/content.config.ts)에 있습니다
@@ -93,6 +104,7 @@ src/content/
 
 - `develop`에서 `feature/*` 브랜치를 만들어 작업하고, 끝나면 `develop`에 `--no-ff`로 병합합니다
 - 사이트를 갱신할 때만 `develop`을 `master`에 병합합니다. `develop`에 push해도 배포되지 않습니다
+- 워크플로는 콘텐츠 저장소를 읽기 전용 deploy key로 따로 받아 빌드합니다. `src/content` 포인터가 콘텐츠 저장소 `master`에 없는 커밋을 가리키면 배포하지 않고 멈춥니다
 
 ## 프로젝트 구조
 ```
@@ -100,7 +112,7 @@ src/
 ├── pages/        # 주소 = 파일 경로. 홈, 목록 3개, 상세 3개, 검색 색인(search-index.json)
 ├── layouts/      # BaseLayout(테마·전환) → SiteLayout(메뉴바·Dock·검색 창)
 ├── components/   # 창, Dock, 카드, 목차, 검색 창 등 화면 조각
-├── content/      # 글(Markdown·MDX)과 사진
+├── content/      # 글(Markdown·MDX)과 사진 — 비공개 콘텐츠 저장소 서브모듈
 ├── data/         # 앱 목록(apps.ts)과 자기소개(profile.ts)의 단일 기준
 ├── lib/          # 콘텐츠 헬퍼, 날짜·읽는 시간, 검색, 코드 블록 transformer 등
 └── styles/       # 디자인 토큰, 전역·본문·코드 블록·전환 스타일
@@ -113,6 +125,7 @@ docs/             # 기술 스택 결정 문서, 새 글 틀(content-templates),
 |---|---|
 | [docs/tech-stack.md](docs/tech-stack.md) | 기술 스택 비교와 선택 이유, 예상 면접 질문 |
 | [PROGRESS.md](PROGRESS.md) | 진행 상황, 확정된 결정과 그 근거 |
+| [PLAN.md](PLAN.md) | 글·사진을 비공개 저장소로 옮긴 계획과 이유, 서브모듈로 글 쓰는 흐름 |
 | [CLAUDE.md](CLAUDE.md) | 코드 구조와 작업 규칙 요약 |
 
 ## 라이선스
