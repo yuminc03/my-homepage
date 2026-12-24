@@ -65,7 +65,7 @@
 
 ### 5-2. 그 밖의 구성
 - 언어: **TypeScript**(Astro 기본). Content Collections 스키마가 글의 필드를 검사하고 타입을 만들어 준다
-- 콘텐츠: `src/content/`의 Markdown·MDX(프로젝트·스터디·세미나 컬렉션 3개, 스키마 `src/content.config.ts`), 사진은 글 폴더 옆에 두고 `astro:assets`로 최적화
+- 콘텐츠: `src/content/`의 Markdown·MDX(프로젝트·스터디·세미나 컬렉션 3개, 스키마 `src/content.config.ts`), 사진은 글 폴더 옆에 두고 `astro:assets`로 최적화. 2026-12-20부터 `src/content/`는 비공개 저장소 `my-homepage-content`의 서브모듈이다 — 사이트 코드는 공개하면서 글·사진 원본은 사이트 밖에서 볼 수 없게 하려고. 경로가 그대로라 컬렉션·헬퍼·페이지 코드는 바뀌지 않았다(후보 비교와 근거는 `PLAN.md`)
 - MDX(`@astrojs/mdx`): 세미나 행사 상세의 사진 배치 3종(넓게 1장 / 2장 나란히 / 사진 옆 글)을 본문 원하는 위치에 `<Photo>`·`<PhotoPair>`·`<PhotoSide>`로 쓰기 위해 추가. 순수 Markdown + remark 규칙(숨은 규칙, "사진 옆 글" 표현 불가), frontmatter 구조화(YAML로 글쓰기가 불편)와 비교해 선택
 - 배포: **GitHub Pages 하위 경로** `https://yuminc03.github.io/my-homepage/`. 원격 저장소가 GitHub에 있어 GitHub Actions 자동 배포가 가장 간단하다. 하위 경로라 `base: '/my-homepage'`를 설정하고 내부 링크·에셋에 `import.meta.env.BASE_URL`을 붙인다
 - 패키지 매니저: npm(추가 도구 설치 없이 시작). Node 24를 `.nvmrc`로 고정(Astro 7은 Node 22.12 이상 필요)
