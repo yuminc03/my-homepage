@@ -1,5 +1,5 @@
 # 블로그 콘텐츠 이전 계획
-- 작성 2026-11-04 · 결정 확정 2026-11-05 · 실행 전 점검 반영 2026-11-06 · 상태: **실행 중 — 0·1단계 완료(2026-11-06), 2단계 완료(2026-12-20), 3·4·5단계 완료(2026-12-22, 배포 `master` `bc2994c`), 6단계 강제 push 완료(2026-12-23) — 남은 것은 GitHub Support 삭제 요청(사용자가 접수, 초안은 5-27)과 처리 뒤 확인, 그다음 7단계 문서**(결과는 `PROGRESS.md` 5-27)
+- 작성 2026-11-04 · 결정 확정 2026-11-05 · 실행 전 점검 반영 2026-11-06 · 상태: **실행 중 — 0·1단계 완료(2026-11-06), 2단계 완료(2026-12-20), 3·4·5단계 완료(2026-12-22, 배포 `master` `bc2994c`), 6단계 완료(2026-12-23 강제 push, 2026-12-25 GitHub Support 요청은 보내지 않기로 결정·백업 삭제) — 남은 것은 7단계 문서**(결과는 `PROGRESS.md` 5-27)
 - 실행 브랜치: `feature/private-content`(`feature/content-migration-plan`에서 분기, 2026-11-06)
 
 ## 1. 왜 옮기는가
@@ -86,9 +86,9 @@
 4. **권한 없는 clone 확인** — 서브모듈 없이 받은 상태에서 `npm run build`가 실패하지 않는지. 실패하면 빈 컬렉션 처리를 넣는다 — **완료(2026-12-22): 빌드 성공(4페이지, 빈 목록 안내 문구), 코드 변경 필요 없음.** 결과는 `PROGRESS.md` 5-27
 5. **배포** — `develop` → `master`, 실제 주소에서 목록·상세·사진·검색·북마크 카드 확인. github.com에서 `src/content`가 열리지 않는지 확인 — **완료(2026-12-22): `develop` 병합 `d72a575` → `master` 병합 `bc2994c`, run 51084440652 성공. 실제 사이트 파일 257개가 sha256까지 기준과 같다.** 결과는 `PROGRESS.md` 5-27
    - 서브모듈이 있는 브랜치에서 `src/content`가 일반 폴더인 브랜치(전환 전 `develop`·`master`·옛 커밋)로 `git checkout`하면 서브모듈 파일을 덮어쓴다며 멈춘다 → 병합은 `git worktree add <scratch> develop`으로 따로 만든 작업 폴더에서 했다. **6단계 복사본 작업도 옛 커밋을 다룰 때 이 점을 염두에 둔다**
-6. **공개 히스토리에서 콘텐츠 지우기**(2026-11-05 하기로 결정) — **2026-12-23 강제 push 완료**(새 `master` `bc2994c` · `develop` `fd683d0`, 정리 전 해시는 문서에 적지 않고 `commit-map`에서 찾는다). 복사본 검증·실제 사이트 257개 동일·로컬 정리까지 끝났고 **Support 요청과 처리 뒤 확인이 남았다**. 결과는 `PROGRESS.md` 5-27
+6. **공개 히스토리에서 콘텐츠 지우기**(2026-11-05 하기로 결정) — **2026-12-23 강제 push 완료**(새 `master` `bc2994c` · `develop` `fd683d0`, 정리 전 해시는 문서에 적지 않는다). 복사본 검증·실제 사이트 257개 동일·로컬 정리까지 끝났다. **2026-12-25 사용자 결정으로 Support 요청은 보내지 않고 6단계를 끝냈다** — 목표가 "앞으로 콘텐츠를 함부로 복사할 수 없게"이고 이것은 2단계로 이루어졌으므로, 정리 전 옛 커밋이 해시 주소(Activity 링크)로 계속 열리는 것은 받아들였다. 백업도 지웠다. 결과·근거는 `PROGRESS.md` 5-27
    - 실행에서 달라진 점: ① 이 filter-repo 버전은 First Changed Commit을 화면이 아니라 `.git/filter-repo/first-changed-commits` 파일로 남겼다(값은 첫 커밋 — 서명 때문) ② 빈 커밋 메시지 둘째 줄을 "모두 블로그 콘텐츠(src/content, src/data/link-previews.json)라"로 고쳤다(link-previews.json을 함께 바꾼 커밋이 있다) ③ 커밋 메시지 속 이 저장소의 옛 해시는 filter-repo가 새 해시로 바꿔 준다(콘텐츠 저장소 SHA·Actions 번호 등은 그대로 — `suboptimal-issues`) ④ 미공개 수치·문장이 콘텐츠 폴더 밖(문서·메시지)에도 없는지 미리 찾아봤다(0건)
-   - 보관: 백업 미러 `~/my-homepage-backup-2026-12-23.git`, 실행 로그·`commit-map`·`first-changed-commits`·콜백 `~/my-homepage-backup-2026-12-23-filter-repo/`(둘 다 iCloud 밖, Support 처리 확인 뒤 지운다)
+   - 보관: 백업 미러 `~/my-homepage-backup-2026-12-23.git`, 실행 로그·`commit-map`·`first-changed-commits`·콜백 `~/my-homepage-backup-2026-12-23-filter-repo/`(둘 다 iCloud 밖) — Support를 보내지 않기로 해 **2026-12-25 둘 다 지웠다**(사용자 선택)
    - 지우는 이유: 공개 히스토리에 **발표자 미공개 분석 수치**(`668a487`에 있었고 `45a07d3`에서 본문에서만 뺐다), 워터마크 전 Let'Swift 사진(`668a487`), 지운 예시 글이 남아 있다
    - 실행 전에 백업: `git clone --mirror`로 로컬 백업을 만든다. 결과가 이상하면 이것을 다시 강제 push해 되돌린다
      - 백업은 **iCloud 동기화 밖**(`~/Documents` 아래가 아닌 곳, 예: `~/my-homepage-backup-<날짜>.git`)에 둔다. scratchpad는 재부팅·정리 때 사라지고, `~/Documents`는 ` 2` 사본이 생긴다. Support 처리가 끝나고 문제가 없음을 확인하면 지운다(옛 원본이 들어 있다)
@@ -132,18 +132,20 @@
      - **저장소 Activity(push 기록)**: 2026-09-10부터 push·브랜치 생성/삭제 57건이 있고 각 기록에 옛 커밋 해시가 적혀 있다. 사용자가 지울 수 없고, 강제 push는 기록이 하나 더 생길 뿐이다. 옛 해시를 누르면 옛 커밋으로 갈 수 있으므로 **Support 처리 전까지는 옛 내용으로 가는 길**이 된다(GitHub 문서는 Activity를 언급하지 않는다 → 처리 뒤 직접 확인한다)
      - **옛 커밋 자체**: GitHub 문서 "Removing sensitive data from a repository" — 강제 push 뒤에도 해시를 아는 사람은 GitHub의 캐시된 화면으로 옛 커밋을 볼 수 있다. 지우는 것은 **GitHub Support 요청**뿐이다
      - Actions 실행 기록(옛 해시·커밋 제목만, 원본 없음)과 Pages 배포 기록은 남는다. 그대로 둔다(지우려면 `gh run delete`). 빌드 결과물(아티팩트)은 공개 사이트와 같은 내용이고 짧게 보관된 뒤 만료된다
-   - **GitHub Support 요청**(강제 push 직후): https://support.github.com 에서 민감 정보 삭제(cached views·dereferenced commits)를 요청한다. 문서가 요구하는 정보
+   - **GitHub Support 요청**(강제 push 직후 — **2026-12-25 보내지 않기로 결정**, 나중에 보내려면 `PROGRESS.md` 5-27의 초안을 쓴다): https://support.github.com 에서 민감 정보 삭제(cached views·dereferenced commits)를 요청한다. 문서가 요구하는 정보
      - 저장소: `yuminc03/my-homepage`
      - 영향받는 PR 수: `grep -c '^refs/pull/.*/head$' .git/filter-repo/changed-refs`(지금 0)
      - filter-repo 출력의 First Changed Commit(s)(위에서 남긴 로그)
      - 지우는 이유와 데이터의 **종류만**: 공개하지 않기로 한 발표 분석 수치와 워터마크 전 사진 등 블로그 원본. **수치·문장 같은 실제 값과 커밋 내용은 적지 않는다**(문서 지시)
    - **강제 push 뒤 이 Mac의 작업 저장소를 맞춘다**: 옛 히스토리가 남은 저장소에서 `git pull`(병합) 뒤 push하면 옛 커밋이 다시 올라간다(문서 경고) → 병합하지 않고 `git fetch origin` → `git checkout develop` → `git reset --hard origin/develop` → `git branch -f master origin/master`. 옛 브랜치가 생기면 병합이 아니라 rebase한다. 로컬 `master`가 `248c983`에 머물러 있으니 특히 그대로 push하지 않는다
-   - **Support 처리 뒤 확인**(비로그인): 정리 전 옛 커밋의 raw 주소(예: 정리 전 마지막 배포 커밋의 세미나 글)와 Activity 기록의 옛 해시 링크가 404인지, 정리 전 첫 세미나 기록 커밋 화면이 열리지 않는지. **옛 해시는 문서에 적지 않고** `~/my-homepage-backup-2026-12-23-filter-repo/filter-repo-metadata/commit-map`의 왼쪽 열(옛)·오른쪽 열(새)에서 찾는다. 확인되면 백업 미러를 지운다
+   - **Support 처리 뒤 확인**(비로그인, 요청을 보낼 경우): 정리 전 옛 커밋의 raw 주소(예: 정리 전 마지막 배포 커밋의 세미나 글)와 Activity 기록의 옛 해시 링크가 404인지, 정리 전 첫 세미나 기록 커밋 화면이 열리지 않는지. **옛 해시는 문서에 적지 않는다** — 대응표 `commit-map`은 2026-12-25 지웠으므로 옛 해시는 저장소 Activity 화면에서 찾는다
+   - **gc 뒤 `ORIG_HEAD`를 지운다**(2026-12-25 겪음): `reset --hard`가 남긴 `.git/ORIG_HEAD`와 iCloud 사본 `.git/refs/heads/develop 2`가 gc로 지운 옛 커밋을 가리켜 Git GUI Fork가 열리지 않았다. gc는 `ORIG_HEAD`를 살려 둘 참조로 보지 않는다. Git 도구가 옛 해시를 못 찾는다고 하면 `git fsck`로 깨진 ref를 찾는다
 7. **문서** — CLAUDE.md(콘텐츠 경로·clone 방법·글 쓰는 흐름), `docs/content-templates/README.md`(새 글은 서브모듈 안에), PROGRESS 5장에 결정 기록
 
 ## 8. 확정한 결정(2026-11-05)
 - 콘텐츠 저장소 이름: **`my-homepage-content`**
 - 공개 히스토리 정리(7장 6단계): **한다.** 빈 커밋은 남기고(잔디 유지) 메시지에 콘텐츠를 옮겼다는 설명을 붙인다
+- (2026-12-25 추가) GitHub Support 삭제 요청: **보내지 않는다.** 앞으로의 콘텐츠를 비공개로 두는 것이 목표이고, 정리 전 옛 커밋이 해시 주소로 열리는 것은 받아들인다. 저장소 삭제 후 재생성도 하지 않는다
 - 서브모듈 포인터를 올리는 시점: **최소 커밋 단위로, Git Flow를 지켜서**(자세한 규칙은 9장). 9장의 해석(콘텐츠 저장소도 `feature → develop → master`, 콘텐츠 커밋 하나마다 사이트 포인터 커밋 하나)이 맞다고 **2026-11-06 확인받았다**
 
 ## 9. 글 쓰는 흐름(전환 뒤)
